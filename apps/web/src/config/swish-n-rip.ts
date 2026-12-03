@@ -2,6 +2,8 @@ import type { Product, ProductCategory } from '@akknerds/shared';
 
 /** Tonight's live Rip & Ship board — display catalogue + Swish pay. */
 export const SWISH_N_RIP = {
+  /** Flip to true (+ add MAIN_NAV link) when the next live night runs. */
+  enabled: false,
   title: 'Swish n Rip',
   path: '/swish-n-rip',
   /** Digits only national number (kept for ops; not shown on the board). */

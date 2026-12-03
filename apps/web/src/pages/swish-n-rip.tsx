@@ -2,6 +2,7 @@ import type { Product } from '@akknerds/shared';
 import { QrCodeImage } from '@akknerds/qr';
 import { Button, Skeleton, Spinner, cn } from '@akknerds/ui';
 import { ExternalLink, Instagram, Radio } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
 import { DocumentMeta } from '../components/common/document-meta';
 import { PriceTag } from '../components/product/price-tag';
 import { ProductArt } from '../components/product/product-art';
@@ -75,24 +76,37 @@ function BoardSkeleton() {
 }
 
 export function SwishNRipPage() {
-  const packsQuery = useProducts({
-    category: 'booster-pack',
-    inStock: true,
-    sort: 'featured',
-    limit: 48,
-  });
-  const boxesQuery = useProducts({
-    category: 'booster-box',
-    inStock: true,
-    sort: 'featured',
-    limit: 48,
-  });
-  const bundlesQuery = useProducts({
-    category: 'bundle',
-    inStock: true,
-    sort: 'featured',
-    limit: 48,
-  });
+  const packsQuery = useProducts(
+    {
+      category: 'booster-pack',
+      inStock: true,
+      sort: 'featured',
+      limit: 48,
+    },
+    { enabled: SWISH_N_RIP.enabled },
+  );
+  const boxesQuery = useProducts(
+    {
+      category: 'booster-box',
+      inStock: true,
+      sort: 'featured',
+      limit: 48,
+    },
+    { enabled: SWISH_N_RIP.enabled },
+  );
+  const bundlesQuery = useProducts(
+    {
+      category: 'bundle',
+      inStock: true,
+      sort: 'featured',
+      limit: 48,
+    },
+    { enabled: SWISH_N_RIP.enabled },
+  );
+
+  if (!SWISH_N_RIP.enabled) {
+    return <Navigate to="/" replace />;
+  }
 
   const products = selectSwishNRipBoardProducts(
     packsQuery.data?.products ?? [],

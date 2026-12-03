@@ -127,7 +127,6 @@ export const SOCIALS_NAV: NavLink[] = [
 
 export const MAIN_NAV: MainNavEntry[] = [
   { kind: 'link', label: 'Buy', to: '/shop' },
-  { kind: 'link', label: 'Swish n Rip', to: '/swish-n-rip', highlight: true },
   { kind: 'link', label: 'Sell', to: '/sell' },
   { kind: 'menu', id: 'services', label: 'Services', items: SERVICES_NAV },
   { kind: 'menu', id: 'socials', label: 'Socials', items: SOCIALS_NAV },
