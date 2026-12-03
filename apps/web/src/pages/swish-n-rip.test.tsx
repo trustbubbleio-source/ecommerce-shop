@@ -34,6 +34,7 @@ describe('SwishNRipPage', () => {
       screen.getByText(/Write the product code in the Swish message/i),
     ).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: pack.name })).toBeInTheDocument();
+    expect(screen.getByText('Swish product number')).toBeInTheDocument();
     expect(screen.getByText('BP-DR1')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: new RegExp(pack.name, 'i') })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /open instagram/i })).toHaveAttribute(

@@ -35,9 +35,14 @@ function BoardCard({ product }: { product: Product }) {
           {product.set}
         </p>
         <h2 className="text-foreground line-clamp-2 text-sm font-bold leading-snug">{product.name}</h2>
-        <p className="text-primary font-mono text-xs font-bold tracking-wide">{code}</p>
-        <div className="mt-auto pt-1">
+        <div className="mt-auto flex flex-col gap-2 pt-1">
           <PriceTag product={product} />
+          <p className="text-primary leading-tight">
+            <span className="text-muted-foreground block text-[11px] font-semibold uppercase tracking-wide">
+              Swish product number
+            </span>
+            <span className="font-mono text-base font-black tracking-wide sm:text-lg">{code}</span>
+          </p>
         </div>
       </div>
     </article>
