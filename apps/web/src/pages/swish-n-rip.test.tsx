@@ -66,6 +66,11 @@ describe('SwishNRipPage', () => {
     expect(screen.getAllByText('Swish product number').length).toBeGreaterThan(0);
     expect(screen.getByText('BP-DR1')).toBeInTheDocument();
     expect(screen.getByText('BB-PF1')).toBeInTheDocument();
+    expect(screen.getByText('Important')).toBeInTheDocument();
+    expect(
+      screen.getByText(/In the Swish message, write the Swish product number/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Example: BP-DR1')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: new RegExp(pack.name, 'i') })).not.toBeInTheDocument();
   });
 });

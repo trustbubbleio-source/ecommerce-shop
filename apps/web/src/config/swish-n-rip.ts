@@ -22,7 +22,9 @@ export const SWISH_N_RIP = {
     'Jump into the Instagram LIVE',
     'We will rip the product for you',
   ] as const,
-  qrHint: 'Write the product code in the Swish message (for example BP-DR1)',
+  qrTitle: 'Important',
+  qrHint: 'In the Swish message, write the Swish product number from the card you buy.',
+  qrExample: 'Example: BP-DR1',
 } as const;
 
 /** Explicit board exclusions (ids from production catalogue). */

@@ -185,9 +185,17 @@ export function SwishNRipPage() {
                   className="rounded-xl"
                 />
               </div>
-              <p className="text-muted-foreground max-w-[16rem] text-sm leading-relaxed">
-                {SWISH_N_RIP.qrHint}
-              </p>
+              <div className="border-violet-400/40 bg-violet-500/15 w-full rounded-2xl border-2 px-4 py-4 text-center shadow-[0_0_24px_hsla(270,90%,65%,0.18)]">
+                <p className="text-violet-200 text-[11px] font-bold uppercase tracking-[0.2em]">
+                  {SWISH_N_RIP.qrTitle}
+                </p>
+                <p className="text-foreground mt-2 text-base font-bold leading-snug sm:text-lg">
+                  {SWISH_N_RIP.qrHint}
+                </p>
+                <p className="text-primary mt-3 font-mono text-xl font-black tracking-wide sm:text-2xl">
+                  {SWISH_N_RIP.qrExample}
+                </p>
+              </div>
             </div>
           </aside>
         </div>
