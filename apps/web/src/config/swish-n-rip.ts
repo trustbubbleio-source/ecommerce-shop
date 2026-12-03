@@ -59,7 +59,7 @@ export function swishNRipProductCode(
 
 /** Official Swish payment URL encoded into the QR (no locked amount). */
 export function swishNRipQrValue(
-  config: Pick<typeof SWISH_N_RIP, 'phoneInternational' | 'message'> = SWISH_N_RIP,
+  config: { phoneInternational: string; message?: string } = SWISH_N_RIP,
 ): string {
   const params = new URLSearchParams({
     sw: config.phoneInternational,
