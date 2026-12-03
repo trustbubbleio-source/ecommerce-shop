@@ -17,10 +17,10 @@ export const SWISH_N_RIP = {
   blurb:
     'We rip packs live, you claim what lands. Scan the Swish QR, pay the pack price, and put the product code in the message. Then either pick up in store or request shipping for a shipping fee.',
   howItWorks: [
-    'Pick a booster pack from the board and note its code',
-    'Scan the Swish QR, pay that pack’s price, and write the code in the message',
-    'Jump into the Instagram live and we rip it for you',
-    'Pick up in store, or ask us to ship it for a shipping fee',
+    'Pick a product from the board below',
+    'Scan the Swish QR and pay',
+    'Jump into the Instagram LIVE',
+    'We will rip the product for you',
   ] as const,
   qrHint: 'Write the product code in the Swish message (for example BP-DR1)',
 } as const;
