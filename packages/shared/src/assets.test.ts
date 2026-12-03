@@ -2,8 +2,17 @@ import { describe, expect, it } from 'vitest';
 import {
   productImageObjectKey,
   productThumbObjectKey,
+  resolveAssetUrl,
   resolveProductThumbUrl,
 } from './assets';
+
+describe('resolveAssetUrl', () => {
+  it('keeps same-origin public paths off the CDN', () => {
+    expect(resolveAssetUrl('/swish-n-rip/gem-pack-vol-7-box.png', 'https://cdn.example')).toBe(
+      '/swish-n-rip/gem-pack-vol-7-box.png',
+    );
+  });
+});
 
 describe('product thumb keys', () => {
   it('maps a product image key to a webp thumb key', () => {

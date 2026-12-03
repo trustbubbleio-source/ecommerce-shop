@@ -11,6 +11,8 @@ const PRODUCT_IMAGE_KEY = /^products\/(?!thumbs\/)([A-Za-z0-9._-]+)$/;
 export function resolveAssetUrl(path: string | undefined, cdnBase?: string): string | undefined {
   if (!path) return undefined;
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  // Site-local public assets (e.g. /swish-n-rip/foo.png) stay same-origin.
+  if (path.startsWith('/')) return path;
   const base = cdnBase?.replace(/\/$/, '');
   if (!base) return path;
   return `${base}/${path.replace(/^\//, '')}`;

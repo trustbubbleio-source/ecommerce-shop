@@ -135,10 +135,8 @@ export const SWISH_N_RIP_MANUAL_PRODUCTS: Product[] = [
     category: 'booster-box',
     price: 64_900, // 649 kr board placeholder
     language: 'chinese',
-    // Official sealed box art (CBB7C Gem Pack Vol. 7) — not the single pack face.
-    images: [
-      'https://cdn.shopify.com/s/files/1/1021/0790/6360/files/gem-pack-vol-7-booster-box-simplified-chinese-front.jpg?v=1794511643',
-    ],
+    // Merchant-provided sealed box photo (served from /public).
+    images: ['/swish-n-rip/gem-pack-vol-7-box.png'],
   }),
   boardOnlyProduct({
     id: 'swish-manual-feraligatr-collection',
@@ -149,10 +147,8 @@ export const SWISH_N_RIP_MANUAL_PRODUCTS: Product[] = [
     category: 'booster-box',
     price: 79_900, // 799 kr board placeholder
     language: 'english',
-    // Official Mega Feraligatr ex collection box art.
-    images: [
-      'https://cdn11.bigcommerce.com/s-3b5vpig99v/images/stencil/1280x1280/products/669269/1531800/pokemon-tcg-mega-evolution-ascended-heroes-mega-feraligatr-ex-box__02963.1776712557.jpg?c=2',
-    ],
+    // Merchant-provided box photo (served from /public).
+    images: ['/swish-n-rip/first-partners-deluxe-pin-collection.png'],
   }),
 ];
 
