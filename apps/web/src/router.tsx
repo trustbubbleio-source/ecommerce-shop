@@ -125,6 +125,10 @@ export const routes: RouteObject[] = [
           },
         ],
       },
+      {
+        path: 'swish-n-rip',
+        element: lazyNamed(() => import('./pages/swish-n-rip'), 'SwishNRipPage'),
+      },
       { path: 'contact', element: lazyNamed(() => import('./pages/contact'), 'ContactPage') },
       { path: 'shipping', element: lazyNamed(() => import('./pages/shipping'), 'ShippingPage') },
       { path: 'returns', element: lazyNamed(() => import('./pages/returns'), 'ReturnsPage') },

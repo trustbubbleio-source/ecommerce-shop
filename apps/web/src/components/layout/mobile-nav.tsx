@@ -51,8 +51,8 @@ export function MobileNav() {
         </SheetHeader>
         <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-3">
           {MAIN_NAV.map((entry, index) => {
-            // Buy + Sell share the first section; divider before Services / Socials / Contact.
-            const divider = index === 2 ? <div className="border-border my-2 border-t" /> : null;
+            // Shop links share the first section; divider before Services / Socials / Contact.
+            const divider = index === 3 ? <div className="border-border my-2 border-t" /> : null;
 
             if (entry.kind === 'link') {
               return (
