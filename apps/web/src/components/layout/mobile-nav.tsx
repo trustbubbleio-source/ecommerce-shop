@@ -68,9 +68,16 @@ export function MobileNav() {
                     className={({ isActive }) =>
                       cn(
                         'flex w-full items-center rounded-lg px-3 py-3 text-left text-base font-medium transition-colors',
-                        isActive
-                          ? 'bg-primary/15 text-primary'
-                          : 'text-foreground hover:bg-secondary',
+                        entry.highlight
+                          ? cn(
+                              'font-semibold text-violet-300 hover:bg-violet-500/10 hover:text-fuchsia-300',
+                              '[text-shadow:0_0_10px_hsla(270,90%,70%,0.4)]',
+                              isActive &&
+                                'bg-violet-500/15 text-fuchsia-300 [text-shadow:0_0_14px_hsla(290,90%,70%,0.55)]',
+                            )
+                          : isActive
+                            ? 'bg-primary/15 text-primary'
+                            : 'text-foreground hover:bg-secondary',
                       )
                     }
                   >

@@ -14,7 +14,15 @@ function menuPathActive(items: { to: string }[], pathname: string): boolean {
   return items.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
 }
 
-function navLinkClass(isActive: boolean): string {
+function navLinkClass(isActive: boolean, highlight = false): string {
+  if (highlight) {
+    return cn(
+      'rounded-lg px-3 py-2 text-sm font-semibold transition-[color,text-shadow]',
+      'text-violet-300 hover:text-fuchsia-300',
+      '[text-shadow:0_0_10px_hsla(270,90%,70%,0.45)] hover:[text-shadow:0_0_14px_hsla(290,90%,70%,0.55)]',
+      isActive && 'text-fuchsia-300 [text-shadow:0_0_16px_hsla(290,90%,70%,0.65)]',
+    );
+  }
   return cn(
     'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
     isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
@@ -41,7 +49,7 @@ export function Header() {
                     entry.to === '/shop' ? () => prefetchShopHref('/shop') : undefined
                   }
                   onFocus={entry.to === '/shop' ? () => prefetchShopHref('/shop') : undefined}
-                  className={({ isActive }) => navLinkClass(isActive)}
+                  className={({ isActive }) => navLinkClass(isActive, entry.highlight)}
                 >
                   {entry.label}
                 </NavLink>

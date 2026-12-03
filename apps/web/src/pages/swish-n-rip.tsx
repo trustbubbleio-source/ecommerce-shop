@@ -5,12 +5,13 @@ import { ExternalLink, Instagram, Radio } from 'lucide-react';
 import { DocumentMeta } from '../components/common/document-meta';
 import { PriceTag } from '../components/product/price-tag';
 import { ProductArt } from '../components/product/product-art';
-import { SWISH_N_RIP, swishNRipQrValue } from '../config/swish-n-rip';
+import { SWISH_N_RIP, swishNRipProductCode, swishNRipQrValue } from '../config/swish-n-rip';
 import { SITE } from '../config/site';
 import { useProducts } from '../hooks/use-products';
 
 function BoardCard({ product }: { product: Product }) {
   const soldOut = product.stock <= 0;
+  const code = swishNRipProductCode(product);
 
   return (
     <article
@@ -34,6 +35,7 @@ function BoardCard({ product }: { product: Product }) {
           {product.set}
         </p>
         <h2 className="text-foreground line-clamp-2 text-sm font-bold leading-snug">{product.name}</h2>
+        <p className="text-primary font-mono text-xs font-bold tracking-wide">{code}</p>
         <div className="mt-auto pt-1">
           <PriceTag product={product} />
         </div>
@@ -51,6 +53,7 @@ function BoardSkeleton() {
           <div className="flex flex-col gap-2 p-3">
             <Skeleton className="h-3 w-1/3" />
             <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-3 w-1/4" />
             <Skeleton className="h-5 w-1/2" />
           </div>
         </div>
@@ -153,18 +156,13 @@ export function SwishNRipPage() {
                 <QrCodeImage
                   value={swishUrl}
                   size={220}
-                  alt={`Swish QR code for ${SWISH_N_RIP.phoneDisplay}`}
+                  alt="Swish QR code for Swish n Rip"
                   className="rounded-xl"
                 />
               </div>
-              <div>
-                <p className="text-foreground text-2xl font-black tracking-tight">
-                  {SWISH_N_RIP.phoneDisplay}
-                </p>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  Swish the pack price · message “{SWISH_N_RIP.message}”
-                </p>
-              </div>
+              <p className="text-muted-foreground max-w-[16rem] text-sm leading-relaxed">
+                {SWISH_N_RIP.qrHint}
+              </p>
             </div>
           </aside>
         </div>
@@ -176,7 +174,7 @@ export function SwishNRipPage() {
                 Tonight’s booster packs
               </h2>
               <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-                Display board only — prices are what you Swish. More product types coming next.
+                Display board only. Swish the price and put the code under each pack in the message.
               </p>
             </div>
             {packs.isFetching && !packs.isLoading ? (
