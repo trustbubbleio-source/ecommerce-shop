@@ -10,6 +10,7 @@ import {
   selectSwishNRipBoardProducts,
   swishNRipProductCode,
   swishNRipQrValue,
+  withSwishNRipBoardPrice,
 } from '../config/swish-n-rip';
 import { SITE } from '../config/site';
 import { useProducts } from '../hooks/use-products';
@@ -17,6 +18,7 @@ import { useProducts } from '../hooks/use-products';
 function BoardCard({ product }: { product: Product }) {
   const soldOut = product.stock <= 0;
   const code = swishNRipProductCode(product);
+  const priced = withSwishNRipBoardPrice(product);
 
   return (
     <article
@@ -41,7 +43,7 @@ function BoardCard({ product }: { product: Product }) {
         </p>
         <h2 className="text-foreground line-clamp-2 text-sm font-bold leading-snug">{product.name}</h2>
         <div className="mt-auto flex flex-col gap-2 pt-1">
-          <PriceTag product={product} />
+          <PriceTag product={priced} />
           <p className="text-primary leading-tight">
             <span className="text-muted-foreground block text-[11px] font-semibold uppercase tracking-wide">
               Swish product number

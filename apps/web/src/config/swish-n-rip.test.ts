@@ -6,9 +6,11 @@ import {
   isSwishNRipHidden,
   isSwishNRipRipableBox,
   selectSwishNRipBoardProducts,
+  swishNRipDisplayPriceOre,
   swishNRipProductCode,
   swishNRipQrValue,
   swishNRipSetCode,
+  withSwishNRipBoardPrice,
 } from './swish-n-rip';
 
 describe('swishNRipQrValue', () => {
@@ -42,6 +44,38 @@ describe('swishNRipProductCode', () => {
 
   it('keeps numeric sets compact', () => {
     expect(swishNRipProductCode({ category: 'booster-pack', set: '151' })).toBe('BP-151');
+  });
+});
+
+describe('swish n rip board prices', () => {
+  it('applies tonight-only overrides in öre without changing other products', () => {
+    expect(
+      swishNRipDisplayPriceOre({
+        id: 'prod_E0ubZSjUD8',
+        name: 'Shiny Treasure Booster Box',
+      }),
+    ).toBe(169_900);
+    expect(
+      withSwishNRipBoardPrice({
+        id: 'prod_g4PsWamvfW',
+        name: '151 Mini Tin',
+        price: 72_900,
+        compareAtPrice: 80_000,
+      }),
+    ).toEqual({
+      id: 'prod_g4PsWamvfW',
+      name: '151 Mini Tin',
+      price: 69_900,
+      compareAtPrice: undefined,
+    });
+    expect(
+      withSwishNRipBoardPrice({
+        id: 'other',
+        name: 'Destined Rivals Booster Pack',
+        price: 13_900,
+        compareAtPrice: 15_000,
+      }).price,
+    ).toBe(13_900);
   });
 });
 

@@ -33,6 +33,48 @@ export const SWISH_N_RIP_HIDDEN_IDS = new Set<string>([
 ]);
 
 /**
+ * Tonight-only display prices on the Swish n Rip board (SEK öre).
+ * Does not change catalogue / checkout prices anywhere else.
+ */
+export const SWISH_N_RIP_PRICE_OVERRIDES_ORE: Record<string, number> = {
+  prod_E0ubZSjUD8: 169_900, // Shiny Treasure Booster Box → 1 699 kr
+  prod_g4PsWamvfW: 69_900, // 151 Mini Tin → 699 kr
+  prod_RF7ENuOigv: 73_900, // Celebration Collection Box → 739 kr
+  prod_9j6W7XEldr: 129_900, // Collect 151 Surprise Slim Booster Box → 1 299 kr
+  prod_X3iiaU_Ngb: 149_900, // Mega Dream Ex Booster Box → 1 499 kr
+};
+
+const SWISH_N_RIP_PRICE_OVERRIDE_NAMES: { match: RegExp; ore: number }[] = [
+  { match: /^shiny\s+treasure\s+booster\s+box$/i, ore: 169_900 },
+  { match: /^151\s+mini\s+tin$/i, ore: 69_900 },
+  { match: /^celebration\s+collection\s+box$/i, ore: 73_900 },
+  { match: /^collect\s+151\s+surprise\s+slim\s+booster\s+box$/i, ore: 129_900 },
+  { match: /^mega\s+dream\s+ex\s+booster\s+box$/i, ore: 149_900 },
+];
+
+/** Board-only price for display; catalogue price unchanged. */
+export function swishNRipDisplayPriceOre(
+  product: Pick<Product, 'id' | 'name'>,
+): number | undefined {
+  const byId = SWISH_N_RIP_PRICE_OVERRIDES_ORE[product.id];
+  if (typeof byId === 'number') return byId;
+  return SWISH_N_RIP_PRICE_OVERRIDE_NAMES.find((entry) => entry.match.test(product.name))?.ore;
+}
+
+/** Clone product fields with tonight's board price (no compare-at badge). */
+export function withSwishNRipBoardPrice<T extends Pick<Product, 'id' | 'name' | 'price' | 'compareAtPrice'>>(
+  product: T,
+): T {
+  const override = swishNRipDisplayPriceOre(product);
+  if (override == null) return product;
+  return {
+    ...product,
+    price: override,
+    compareAtPrice: undefined,
+  };
+}
+
+/**
  * Extra sealed products for tonight's board (not plain ripable booster boxes).
  * Ids from production; name patterns also match if the catalogue title differs slightly.
  */
