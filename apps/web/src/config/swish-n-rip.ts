@@ -32,10 +32,13 @@ export const SWISH_N_RIP_HIDDEN_IDS = new Set<string>([
   'prod_HeWHLHLu5Z', // Black Bolt Booster Pack (JP)
 ]);
 
-type BoardProduct = Pick<Product, 'id' | 'name' | 'set' | 'category' | 'language'>;
+export type SwishNRipBoardProduct = Pick<
+  Product,
+  'id' | 'name' | 'set' | 'category' | 'language'
+>;
 
 /** Hide products that should not appear on tonight's board. */
-export function isSwishNRipHidden(product: BoardProduct): boolean {
+export function isSwishNRipHidden(product: SwishNRipBoardProduct): boolean {
   if (SWISH_N_RIP_HIDDEN_IDS.has(product.id)) return true;
   const haystack = `${product.name} ${product.set}`;
   return (
@@ -53,9 +56,9 @@ export function isSwishNRipRipableBox(product: Pick<Product, 'category' | 'name'
 }
 
 /** Packs + ripable boxes, with hidden products removed. Packs first. */
-export function selectSwishNRipBoardProducts<T extends BoardProduct>(
-  packs: T[],
-  boxes: T[],
+export function selectSwishNRipBoardProducts<T extends SwishNRipBoardProduct>(
+  packs: readonly T[],
+  boxes: readonly T[],
 ): T[] {
   const visiblePacks = packs.filter((product) => !isSwishNRipHidden(product));
   const visibleBoxes = boxes.filter(

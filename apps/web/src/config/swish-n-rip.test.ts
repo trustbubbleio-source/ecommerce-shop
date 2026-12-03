@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   SWISH_N_RIP,
+  type SwishNRipBoardProduct,
   isSwishNRipHidden,
   isSwishNRipRipableBox,
   selectSwishNRipBoardProducts,
@@ -72,40 +73,39 @@ describe('swish n rip board selection', () => {
   });
 
   it('merges packs then boxes and drops hidden products', () => {
-    const board = selectSwishNRipBoardProducts(
-      [
-        {
-          id: 'bp-1',
-          name: 'Destined Rivals Booster Pack',
-          set: 'Destined Rivals',
-          category: 'booster-pack',
-          language: 'english',
-        },
-        {
-          id: 'prod_HeWHLHLu5Z',
-          name: 'Black Bolt Booster Pack',
-          set: 'Black Bolt',
-          category: 'booster-pack',
-          language: 'japanese',
-        },
-      ],
-      [
-        {
-          id: 'bb-1',
-          name: 'Shiny Treasure Booster Box',
-          set: 'Paldean Fates',
-          category: 'booster-box',
-          language: 'japanese',
-        },
-        {
-          id: 'bb-2',
-          name: 'Holiday Calendar 2023',
-          set: 'Holiday Calendar 2023',
-          category: 'booster-box',
-          language: 'english',
-        },
-      ],
-    );
+    const packs: SwishNRipBoardProduct[] = [
+      {
+        id: 'bp-1',
+        name: 'Destined Rivals Booster Pack',
+        set: 'Destined Rivals',
+        category: 'booster-pack',
+        language: 'english',
+      },
+      {
+        id: 'prod_HeWHLHLu5Z',
+        name: 'Black Bolt Booster Pack',
+        set: 'Black Bolt',
+        category: 'booster-pack',
+        language: 'japanese',
+      },
+    ];
+    const boxes: SwishNRipBoardProduct[] = [
+      {
+        id: 'bb-1',
+        name: 'Shiny Treasure Booster Box',
+        set: 'Paldean Fates',
+        category: 'booster-box',
+        language: 'japanese',
+      },
+      {
+        id: 'bb-2',
+        name: 'Holiday Calendar 2023',
+        set: 'Holiday Calendar 2023',
+        category: 'booster-box',
+        language: 'english',
+      },
+    ];
+    const board = selectSwishNRipBoardProducts(packs, boxes);
 
     expect(board.map((product) => product.id)).toEqual(['bp-1', 'bb-1']);
   });
