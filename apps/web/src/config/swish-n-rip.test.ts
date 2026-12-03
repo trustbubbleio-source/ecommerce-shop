@@ -210,14 +210,14 @@ describe('swish n rip board selection', () => {
     const board = selectSwishNRipBoardProducts(packs, boxes, extras, []);
 
     expect(board.map((product) => product.id)).toEqual([
-      'bp-1',
+      'prod_g4PsWamvfW',
       'bb-1',
       'prod_RF7ENuOigv',
-      'prod_g4PsWamvfW',
+      'bp-1',
     ]);
   });
 
-  it('appends manual board products that are missing from the catalogue', () => {
+  it('puts manual board products first when the catalogue is missing them', () => {
     const board = selectSwishNRipBoardProducts([], [], [], SWISH_N_RIP_MANUAL_PRODUCTS);
     expect(board.map((product) => product.name)).toEqual([
       'CBB4C: Gem Pack Vol. 7 Box',

@@ -210,7 +210,8 @@ export function selectSwishNRipBoardProducts<T extends SwishNRipBoardProduct>(
   const visibleExtras = extras.filter(
     (product) => !isSwishNRipHidden(product) && isSwishNRipFeaturedExtra(product),
   );
-  return dedupeById([...visiblePacks, ...visibleBoxes, ...visibleExtras, ...manuals]);
+  // Manuals + featured extras first so tonight’s specials are visible without scrolling.
+  return dedupeById([...manuals, ...visibleExtras, ...visibleBoxes, ...visiblePacks]);
 }
 
 const CATEGORY_PREFIX: Partial<Record<ProductCategory, string>> = {
