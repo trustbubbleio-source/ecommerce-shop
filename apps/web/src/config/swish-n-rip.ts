@@ -25,6 +25,43 @@ export const SWISH_N_RIP = {
   qrHint: 'Write the product code in the Swish message (for example BP-DR1)',
 } as const;
 
+/** Explicit board exclusions (ids from production catalogue). */
+export const SWISH_N_RIP_HIDDEN_IDS = new Set<string>([
+  'prod_HeWHLHLu5Z', // Black Bolt Booster Pack (JP)
+]);
+
+type BoardProduct = Pick<Product, 'id' | 'name' | 'set' | 'category' | 'language'>;
+
+/** Hide products that should not appear on tonight's board. */
+export function isSwishNRipHidden(product: BoardProduct): boolean {
+  if (SWISH_N_RIP_HIDDEN_IDS.has(product.id)) return true;
+  const haystack = `${product.name} ${product.set}`;
+  return (
+    product.category === 'booster-pack' &&
+    product.language === 'japanese' &&
+    /black\s*bolt/i.test(haystack)
+  );
+}
+
+/**
+ * Booster boxes we can open and rip live (not UPCs, calendars, poster sets, etc.).
+ */
+export function isSwishNRipRipableBox(product: Pick<Product, 'category' | 'name'>): boolean {
+  return product.category === 'booster-box' && /booster\s*box/i.test(product.name);
+}
+
+/** Packs + ripable boxes, with hidden products removed. Packs first. */
+export function selectSwishNRipBoardProducts<T extends BoardProduct>(
+  packs: T[],
+  boxes: T[],
+): T[] {
+  const visiblePacks = packs.filter((product) => !isSwishNRipHidden(product));
+  const visibleBoxes = boxes.filter(
+    (product) => isSwishNRipRipableBox(product) && !isSwishNRipHidden(product),
+  );
+  return [...visiblePacks, ...visibleBoxes];
+}
+
 const CATEGORY_PREFIX: Partial<Record<ProductCategory, string>> = {
   'booster-pack': 'BP',
   'booster-box': 'BB',

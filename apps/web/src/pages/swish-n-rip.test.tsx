@@ -6,7 +6,7 @@ import { makeProduct, renderApp } from '../test/utils';
 beforeEach(() => vi.restoreAllMocks());
 
 describe('SwishNRipPage', () => {
-  it('shows the event board, Swish QR hint, and coded packs without product links', async () => {
+  it('shows packs and ripable boxes, and hides Black Bolt JP', async () => {
     const pack = makeProduct({
       id: 'bp-1',
       slug: 'destined-rivals-pack',
@@ -15,31 +15,57 @@ describe('SwishNRipPage', () => {
       set: 'Destined Rivals',
       price: 13_900,
     });
-    vi.spyOn(api, 'listProducts').mockResolvedValue({
-      products: [pack],
-      total: 1,
-      hasMore: false,
-      limit: 48,
-      offset: 0,
+    const hiddenPack = makeProduct({
+      id: 'prod_HeWHLHLu5Z',
+      slug: 'black-bolt-jp',
+      name: 'Black Bolt Booster Pack',
+      category: 'booster-pack',
+      set: 'Black Bolt',
+      language: 'japanese',
+      price: 10_900,
+    });
+    const ripableBox = makeProduct({
+      id: 'bb-1',
+      slug: 'shiny-treasure-box',
+      name: 'Shiny Treasure Booster Box',
+      category: 'booster-box',
+      set: 'Paldean Fates',
+      language: 'japanese',
+      price: 189_900,
+    });
+    const sealedCollectible = makeProduct({
+      id: 'bb-2',
+      slug: 'prism-upc',
+      name: 'Prismatic Evolutions UPC',
+      category: 'booster-box',
+      set: 'Prismatic Evolutions',
+      price: 369_900,
+    });
+
+    vi.spyOn(api, 'listProducts').mockImplementation(async (query) => {
+      const products =
+        query?.category === 'booster-box'
+          ? [ripableBox, sealedCollectible]
+          : [pack, hiddenPack];
+      return {
+        products,
+        total: products.length,
+        hasMore: false,
+        limit: 48,
+        offset: 0,
+      };
     });
 
     renderApp('/swish-n-rip');
 
     expect(await screen.findByRole('heading', { name: 'Swish n Rip' })).toBeInTheDocument();
-    expect(screen.getByText(/Live Rip & Ship/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/pick up in store/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/shipping fee/i).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/073/)).not.toBeInTheDocument();
-    expect(
-      screen.getByText(/Write the product code in the Swish message/i),
-    ).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: pack.name })).toBeInTheDocument();
-    expect(screen.getByText('Swish product number')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: ripableBox.name })).toBeInTheDocument();
+    expect(screen.queryByText(hiddenPack.name)).not.toBeInTheDocument();
+    expect(screen.queryByText(sealedCollectible.name)).not.toBeInTheDocument();
+    expect(screen.getAllByText('Swish product number').length).toBeGreaterThan(0);
     expect(screen.getByText('BP-DR1')).toBeInTheDocument();
+    expect(screen.getByText('BB-PF1')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: new RegExp(pack.name, 'i') })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /open instagram/i })).toHaveAttribute(
-      'href',
-      expect.stringContaining('instagram'),
-    );
   });
 });

@@ -5,7 +5,12 @@ import { ExternalLink, Instagram, Radio } from 'lucide-react';
 import { DocumentMeta } from '../components/common/document-meta';
 import { PriceTag } from '../components/product/price-tag';
 import { ProductArt } from '../components/product/product-art';
-import { SWISH_N_RIP, swishNRipProductCode, swishNRipQrValue } from '../config/swish-n-rip';
+import {
+  SWISH_N_RIP,
+  selectSwishNRipBoardProducts,
+  swishNRipProductCode,
+  swishNRipQrValue,
+} from '../config/swish-n-rip';
 import { SITE } from '../config/site';
 import { useProducts } from '../hooks/use-products';
 
@@ -68,13 +73,28 @@ function BoardSkeleton() {
 }
 
 export function SwishNRipPage() {
-  const packs = useProducts({
+  const packsQuery = useProducts({
     category: 'booster-pack',
     inStock: true,
     sort: 'featured',
     limit: 48,
   });
-  const products = packs.data?.products ?? [];
+  const boxesQuery = useProducts({
+    category: 'booster-box',
+    inStock: true,
+    sort: 'featured',
+    limit: 48,
+  });
+
+  const products = selectSwishNRipBoardProducts(
+    packsQuery.data?.products ?? [],
+    boxesQuery.data?.products ?? [],
+  );
+
+  const isLoading = packsQuery.isLoading || boxesQuery.isLoading;
+  const isFetching =
+    (packsQuery.isFetching || boxesQuery.isFetching) && !isLoading;
+  const isError = (packsQuery.isError || boxesQuery.isError) && products.length === 0;
   const swishUrl = swishNRipQrValue();
 
   return (
@@ -176,31 +196,37 @@ export function SwishNRipPage() {
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-foreground text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Tonight’s booster packs
+                Tonight’s board
               </h2>
               <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-                Display board only. Swish the price and put the code under each pack in the message.
+                Booster packs and ripable booster boxes. Swish the price and put the product number in
+                the message.
               </p>
             </div>
-            {packs.isFetching && !packs.isLoading ? (
-              <Spinner className="size-5" label="Refreshing packs" />
-            ) : null}
+            {isFetching ? <Spinner className="size-5" label="Refreshing board" /> : null}
           </div>
 
-          {packs.isLoading ? <BoardSkeleton /> : null}
+          {isLoading ? <BoardSkeleton /> : null}
 
-          {packs.isError && !packs.data ? (
+          {isError ? (
             <div className="border-border flex flex-col items-center gap-4 rounded-2xl border px-6 py-16 text-center">
-              <p className="text-lg font-semibold">Couldn’t load packs</p>
-              <Button type="button" variant="outline" onClick={() => void packs.refetch()}>
+              <p className="text-lg font-semibold">Couldn’t load products</p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  void packsQuery.refetch();
+                  void boxesQuery.refetch();
+                }}
+              >
                 Try again
               </Button>
             </div>
           ) : null}
 
-          {!packs.isLoading && !packs.isError && products.length === 0 ? (
+          {!isLoading && !isError && products.length === 0 ? (
             <div className="border-border rounded-2xl border px-6 py-16 text-center">
-              <p className="text-lg font-semibold">No booster packs in stock right now</p>
+              <p className="text-lg font-semibold">Nothing in stock for tonight yet</p>
               <p className="text-muted-foreground mt-2 text-sm">Check back before the live starts.</p>
             </div>
           ) : null}

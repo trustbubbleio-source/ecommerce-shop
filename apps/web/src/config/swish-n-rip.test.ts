@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   SWISH_N_RIP,
+  isSwishNRipHidden,
+  isSwishNRipRipableBox,
+  selectSwishNRipBoardProducts,
   swishNRipProductCode,
   swishNRipQrValue,
   swishNRipSetCode,
@@ -37,5 +40,73 @@ describe('swishNRipProductCode', () => {
 
   it('keeps numeric sets compact', () => {
     expect(swishNRipProductCode({ category: 'booster-pack', set: '151' })).toBe('BP-151');
+  });
+});
+
+describe('swish n rip board selection', () => {
+  it('hides the Black Bolt JP pack', () => {
+    expect(
+      isSwishNRipHidden({
+        id: 'prod_HeWHLHLu5Z',
+        name: 'Black Bolt Booster Pack',
+        set: 'Black Bolt',
+        category: 'booster-pack',
+        language: 'japanese',
+      }),
+    ).toBe(true);
+  });
+
+  it('keeps only ripable booster boxes', () => {
+    expect(
+      isSwishNRipRipableBox({
+        category: 'booster-box',
+        name: 'Shiny Treasure Booster Box',
+      }),
+    ).toBe(true);
+    expect(
+      isSwishNRipRipableBox({
+        category: 'booster-box',
+        name: 'Prismatic Evolutions UPC',
+      }),
+    ).toBe(false);
+  });
+
+  it('merges packs then boxes and drops hidden products', () => {
+    const board = selectSwishNRipBoardProducts(
+      [
+        {
+          id: 'bp-1',
+          name: 'Destined Rivals Booster Pack',
+          set: 'Destined Rivals',
+          category: 'booster-pack',
+          language: 'english',
+        },
+        {
+          id: 'prod_HeWHLHLu5Z',
+          name: 'Black Bolt Booster Pack',
+          set: 'Black Bolt',
+          category: 'booster-pack',
+          language: 'japanese',
+        },
+      ],
+      [
+        {
+          id: 'bb-1',
+          name: 'Shiny Treasure Booster Box',
+          set: 'Paldean Fates',
+          category: 'booster-box',
+          language: 'japanese',
+        },
+        {
+          id: 'bb-2',
+          name: 'Holiday Calendar 2023',
+          set: 'Holiday Calendar 2023',
+          category: 'booster-box',
+          language: 'english',
+        },
+      ],
+    );
+
+    expect(board.map((product) => product.id)).toEqual(['bp-1', 'bb-1']);
   });
 });
