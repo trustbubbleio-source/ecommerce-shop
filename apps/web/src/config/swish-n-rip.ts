@@ -32,6 +32,24 @@ export const SWISH_N_RIP_HIDDEN_IDS = new Set<string>([
   'prod_HeWHLHLu5Z', // Black Bolt Booster Pack (JP)
 ]);
 
+/**
+ * Extra sealed products for tonight's board (not plain ripable booster boxes).
+ * Ids from production; name patterns also match if the catalogue title differs slightly.
+ */
+export const SWISH_N_RIP_EXTRA_IDS = new Set<string>([
+  'prod_RF7ENuOigv', // Celebration Collection Box
+  'prod_g4PsWamvfW', // 151 Mini Tin
+]);
+
+const SWISH_N_RIP_EXTRA_NAME_PATTERNS: RegExp[] = [
+  /celebration\s+collection\s+box/i,
+  /feraligatr/i,
+  /^151\s+mini\s+tin$/i,
+  /gem\s+pack\s+vol\.?\s*7\s+box/i,
+  /cbb4c:?\s*.*gem\s+pack.*vol\.?\s*7\s+box/i,
+  /cbb7c:?\s*.*gem\s+pack.*vol\.?\s*7\s+box/i,
+];
+
 export type SwishNRipBoardProduct = Pick<
   Product,
   'id' | 'name' | 'set' | 'category' | 'language'
@@ -55,16 +73,43 @@ export function isSwishNRipRipableBox(product: Pick<Product, 'category' | 'name'
   return product.category === 'booster-box' && /booster\s*box/i.test(product.name);
 }
 
-/** Packs + ripable boxes, with hidden products removed. Packs first. */
+/** Hand-picked extras for tonight (collection boxes, mini tins, gem boxes, …). */
+export function isSwishNRipFeaturedExtra(product: Pick<Product, 'id' | 'name'>): boolean {
+  if (SWISH_N_RIP_EXTRA_IDS.has(product.id)) return true;
+  // Feraligatr extras should be collection boxes, not random singles.
+  if (/feraligatr/i.test(product.name)) {
+    return /collection\s+box|ex\s+collection/i.test(product.name);
+  }
+  return SWISH_N_RIP_EXTRA_NAME_PATTERNS.some((pattern) => pattern.test(product.name));
+}
+
+function dedupeById<T extends { id: string }>(products: readonly T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const product of products) {
+    if (seen.has(product.id)) continue;
+    seen.add(product.id);
+    out.push(product);
+  }
+  return out;
+}
+
+/** Packs + ripable boxes + featured extras, with hidden products removed. Packs first. */
 export function selectSwishNRipBoardProducts<T extends SwishNRipBoardProduct>(
   packs: readonly T[],
   boxes: readonly T[],
+  extras: readonly T[] = [],
 ): T[] {
   const visiblePacks = packs.filter((product) => !isSwishNRipHidden(product));
   const visibleBoxes = boxes.filter(
-    (product) => isSwishNRipRipableBox(product) && !isSwishNRipHidden(product),
+    (product) =>
+      !isSwishNRipHidden(product) &&
+      (isSwishNRipRipableBox(product) || isSwishNRipFeaturedExtra(product)),
   );
-  return [...visiblePacks, ...visibleBoxes];
+  const visibleExtras = extras.filter(
+    (product) => !isSwishNRipHidden(product) && isSwishNRipFeaturedExtra(product),
+  );
+  return dedupeById([...visiblePacks, ...visibleBoxes, ...visibleExtras]);
 }
 
 const CATEGORY_PREFIX: Partial<Record<ProductCategory, string>> = {

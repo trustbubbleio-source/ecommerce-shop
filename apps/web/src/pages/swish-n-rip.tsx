@@ -85,16 +85,27 @@ export function SwishNRipPage() {
     sort: 'featured',
     limit: 48,
   });
+  const bundlesQuery = useProducts({
+    category: 'bundle',
+    inStock: true,
+    sort: 'featured',
+    limit: 48,
+  });
 
   const products = selectSwishNRipBoardProducts(
     packsQuery.data?.products ?? [],
     boxesQuery.data?.products ?? [],
+    bundlesQuery.data?.products ?? [],
   );
 
-  const isLoading = packsQuery.isLoading || boxesQuery.isLoading;
+  const isLoading =
+    packsQuery.isLoading || boxesQuery.isLoading || bundlesQuery.isLoading;
   const isFetching =
-    (packsQuery.isFetching || boxesQuery.isFetching) && !isLoading;
-  const isError = (packsQuery.isError || boxesQuery.isError) && products.length === 0;
+    (packsQuery.isFetching || boxesQuery.isFetching || bundlesQuery.isFetching) &&
+    !isLoading;
+  const isError =
+    (packsQuery.isError || boxesQuery.isError || bundlesQuery.isError) &&
+    products.length === 0;
   const swishUrl = swishNRipQrValue();
 
   return (
@@ -207,8 +218,8 @@ export function SwishNRipPage() {
                 Tonight’s board
               </h2>
               <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-                Booster packs and ripable booster boxes. Swish the price and put the product number in
-                the message.
+                Packs, boxes, and tonight’s extras. Swish the price and put the product number in the
+                message.
               </p>
             </div>
             {isFetching ? <Spinner className="size-5" label="Refreshing board" /> : null}
@@ -225,6 +236,7 @@ export function SwishNRipPage() {
                 onClick={() => {
                   void packsQuery.refetch();
                   void boxesQuery.refetch();
+                  void bundlesQuery.refetch();
                 }}
               >
                 Try again

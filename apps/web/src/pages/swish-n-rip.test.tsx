@@ -41,12 +41,30 @@ describe('SwishNRipPage', () => {
       set: 'Prismatic Evolutions',
       price: 369_900,
     });
+    const celebration = makeProduct({
+      id: 'prod_RF7ENuOigv',
+      slug: 'celebration-collection-box',
+      name: 'Celebration Collection Box',
+      category: 'booster-box',
+      set: '30th Celebration (English)',
+      price: 74_900,
+    });
+    const miniTin = makeProduct({
+      id: 'prod_g4PsWamvfW',
+      slug: '151-mini-tin',
+      name: '151 Mini Tin',
+      category: 'bundle',
+      set: 'Scarlet & Violet - 151',
+      price: 72_900,
+    });
 
     vi.spyOn(api, 'listProducts').mockImplementation(async (query) => {
       const products =
         query?.category === 'booster-box'
-          ? [ripableBox, sealedCollectible]
-          : [pack, hiddenPack];
+          ? [ripableBox, sealedCollectible, celebration]
+          : query?.category === 'bundle'
+            ? [miniTin]
+            : [pack, hiddenPack];
       return {
         products,
         total: products.length,
@@ -61,6 +79,8 @@ describe('SwishNRipPage', () => {
     expect(await screen.findByRole('heading', { name: 'Swish n Rip' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: pack.name })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: ripableBox.name })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: celebration.name })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: miniTin.name })).toBeInTheDocument();
     expect(screen.queryByText(hiddenPack.name)).not.toBeInTheDocument();
     expect(screen.queryByText(sealedCollectible.name)).not.toBeInTheDocument();
     expect(screen.getAllByText('Swish product number').length).toBeGreaterThan(0);

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   SWISH_N_RIP,
   type SwishNRipBoardProduct,
+  isSwishNRipFeaturedExtra,
   isSwishNRipHidden,
   isSwishNRipRipableBox,
   selectSwishNRipBoardProducts,
@@ -72,7 +73,34 @@ describe('swish n rip board selection', () => {
     ).toBe(false);
   });
 
-  it('merges packs then boxes and drops hidden products', () => {
+  it('keeps featured extras like Celebration Collection and 151 Mini Tin', () => {
+    expect(
+      isSwishNRipFeaturedExtra({
+        id: 'prod_RF7ENuOigv',
+        name: 'Celebration Collection Box',
+      }),
+    ).toBe(true);
+    expect(
+      isSwishNRipFeaturedExtra({
+        id: 'prod_g4PsWamvfW',
+        name: '151 Mini Tin',
+      }),
+    ).toBe(true);
+    expect(
+      isSwishNRipFeaturedExtra({
+        id: 'x',
+        name: 'Ascended Heroes Mega Feraligatr ex Collection Box',
+      }),
+    ).toBe(true);
+    expect(
+      isSwishNRipFeaturedExtra({
+        id: 'y',
+        name: 'CBB4C: Gem Pack Vol. 7 Box',
+      }),
+    ).toBe(true);
+  });
+
+  it('merges packs, boxes, extras and drops hidden products', () => {
     const packs: SwishNRipBoardProduct[] = [
       {
         id: 'bp-1',
@@ -104,9 +132,30 @@ describe('swish n rip board selection', () => {
         category: 'booster-box',
         language: 'english',
       },
+      {
+        id: 'prod_RF7ENuOigv',
+        name: 'Celebration Collection Box',
+        set: '30th Celebration (English)',
+        category: 'booster-box',
+        language: 'english',
+      },
     ];
-    const board = selectSwishNRipBoardProducts(packs, boxes);
+    const extras: SwishNRipBoardProduct[] = [
+      {
+        id: 'prod_g4PsWamvfW',
+        name: '151 Mini Tin',
+        set: 'Scarlet & Violet - 151',
+        category: 'bundle',
+        language: 'english',
+      },
+    ];
+    const board = selectSwishNRipBoardProducts(packs, boxes, extras);
 
-    expect(board.map((product) => product.id)).toEqual(['bp-1', 'bb-1']);
+    expect(board.map((product) => product.id)).toEqual([
+      'bp-1',
+      'bb-1',
+      'prod_RF7ENuOigv',
+      'prod_g4PsWamvfW',
+    ]);
   });
 });
