@@ -92,6 +92,64 @@ const SWISH_N_RIP_EXTRA_NAME_PATTERNS: RegExp[] = [
   /cbb7c:?\s*.*gem\s+pack.*vol\.?\s*7\s+box/i,
 ];
 
+/** Board-only Swish codes when set initials would collide or look unclear. */
+export const SWISH_N_RIP_CODE_OVERRIDES: Record<string, string> = {
+  'swish-manual-cbb4c-vol7-box': 'BB-GP71',
+  'swish-manual-feraligatr-collection': 'BB-MF1',
+};
+
+function boardOnlyProduct(
+  product: Pick<Product, 'id' | 'slug' | 'name' | 'set' | 'series' | 'category' | 'price' | 'images' | 'language'> &
+    Partial<Pick<Product, 'image' | 'accent' | 'stock'>>,
+): Product {
+  return {
+    description: 'Swish n Rip board listing for tonight’s live.',
+    currency: 'sek',
+    accent: product.accent ?? '#a855f7',
+    stock: product.stock ?? 1,
+    featured: true,
+    isNew: true,
+    storeOnly: false,
+    inactive: false,
+    rating: 0,
+    reviewCount: 0,
+    tags: ['swish-n-rip'],
+    releaseDate: '2026-12-03',
+    image: product.image ?? product.images[0],
+    ...product,
+  };
+}
+
+/**
+ * Catalogue gaps: these are not in the shop yet, but must show on tonight’s board.
+ * Art is borrowed from a related catalogue product for display only.
+ * Prices are board-only placeholders — confirm/adjust if needed.
+ */
+export const SWISH_N_RIP_MANUAL_PRODUCTS: Product[] = [
+  boardOnlyProduct({
+    id: 'swish-manual-cbb4c-vol7-box',
+    slug: 'cbb4c-gem-pack-vol-7-box-swish',
+    name: 'CBB4C: Gem Pack Vol. 7 Box',
+    set: 'Mega Evolution Black Star Promos',
+    series: 'Mega Evolution',
+    category: 'booster-box',
+    price: 64_900, // 649 kr board placeholder
+    language: 'chinese',
+    images: ['products/PbFdB1Wvh4XxZM3q.png'], // from CBB7C Gem Pack Vol. 7 Booster
+  }),
+  boardOnlyProduct({
+    id: 'swish-manual-feraligatr-collection',
+    slug: 'ascended-heroes-mega-feraligatr-ex-collection-box-swish',
+    name: 'Ascended Heroes Mega Feraligatr ex Collection Box',
+    set: 'Ascended Heroes',
+    series: 'Mega Evolution',
+    category: 'booster-box',
+    price: 79_900, // 799 kr board placeholder
+    language: 'english',
+    images: ['products/3IhUuBDALW4i75j3.png'], // from Ascended Heroes pack
+  }),
+];
+
 export type SwishNRipBoardProduct = Pick<
   Product,
   'id' | 'name' | 'set' | 'category' | 'language'
@@ -136,11 +194,12 @@ function dedupeById<T extends { id: string }>(products: readonly T[]): T[] {
   return out;
 }
 
-/** Packs + ripable boxes + featured extras, with hidden products removed. Packs first. */
+/** Packs + ripable boxes + featured extras + manual board listings. Packs first. */
 export function selectSwishNRipBoardProducts<T extends SwishNRipBoardProduct>(
   packs: readonly T[],
   boxes: readonly T[],
   extras: readonly T[] = [],
+  manuals: readonly T[] = SWISH_N_RIP_MANUAL_PRODUCTS as unknown as readonly T[],
 ): T[] {
   const visiblePacks = packs.filter((product) => !isSwishNRipHidden(product));
   const visibleBoxes = boxes.filter(
@@ -151,7 +210,7 @@ export function selectSwishNRipBoardProducts<T extends SwishNRipBoardProduct>(
   const visibleExtras = extras.filter(
     (product) => !isSwishNRipHidden(product) && isSwishNRipFeaturedExtra(product),
   );
-  return dedupeById([...visiblePacks, ...visibleBoxes, ...visibleExtras]);
+  return dedupeById([...visiblePacks, ...visibleBoxes, ...visibleExtras, ...manuals]);
 }
 
 const CATEGORY_PREFIX: Partial<Record<ProductCategory, string>> = {
@@ -178,8 +237,10 @@ export function swishNRipSetCode(set: string): string {
  * Numeric sets stay compact: 151 pack → BP-151.
  */
 export function swishNRipProductCode(
-  product: Pick<Product, 'category' | 'set'>,
+  product: Pick<Product, 'id' | 'category' | 'set'>,
 ): string {
+  const override = SWISH_N_RIP_CODE_OVERRIDES[product.id];
+  if (override) return override;
   const prefix = CATEGORY_PREFIX[product.category] ?? 'PR';
   const setCode = swishNRipSetCode(product.set);
   if (/^\d+$/.test(setCode)) return `${prefix}-${setCode}`;

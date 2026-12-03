@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   SWISH_N_RIP,
+  SWISH_N_RIP_MANUAL_PRODUCTS,
   type SwishNRipBoardProduct,
   isSwishNRipFeaturedExtra,
   isSwishNRipHidden,
@@ -38,12 +39,35 @@ describe('swishNRipProductCode', () => {
   it('builds BP-DR1 style codes from set initials', () => {
     expect(swishNRipSetCode('Destined Rivals')).toBe('DR');
     expect(
-      swishNRipProductCode({ category: 'booster-pack', set: 'Destined Rivals' }),
+      swishNRipProductCode({
+        id: 'bp-1',
+        category: 'booster-pack',
+        set: 'Destined Rivals',
+      }),
     ).toBe('BP-DR1');
   });
 
   it('keeps numeric sets compact', () => {
-    expect(swishNRipProductCode({ category: 'booster-pack', set: '151' })).toBe('BP-151');
+    expect(
+      swishNRipProductCode({ id: 'bp-151', category: 'booster-pack', set: '151' }),
+    ).toBe('BP-151');
+  });
+
+  it('uses manual code overrides for board-only products', () => {
+    expect(
+      swishNRipProductCode({
+        id: 'swish-manual-cbb4c-vol7-box',
+        category: 'booster-box',
+        set: 'Mega Evolution Black Star Promos',
+      }),
+    ).toBe('BB-GP71');
+    expect(
+      swishNRipProductCode({
+        id: 'swish-manual-feraligatr-collection',
+        category: 'booster-box',
+        set: 'Ascended Heroes',
+      }),
+    ).toBe('BB-MF1');
   });
 });
 
@@ -183,13 +207,21 @@ describe('swish n rip board selection', () => {
         language: 'english',
       },
     ];
-    const board = selectSwishNRipBoardProducts(packs, boxes, extras);
+    const board = selectSwishNRipBoardProducts(packs, boxes, extras, []);
 
     expect(board.map((product) => product.id)).toEqual([
       'bp-1',
       'bb-1',
       'prod_RF7ENuOigv',
       'prod_g4PsWamvfW',
+    ]);
+  });
+
+  it('appends manual board products that are missing from the catalogue', () => {
+    const board = selectSwishNRipBoardProducts([], [], [], SWISH_N_RIP_MANUAL_PRODUCTS);
+    expect(board.map((product) => product.name)).toEqual([
+      'CBB4C: Gem Pack Vol. 7 Box',
+      'Ascended Heroes Mega Feraligatr ex Collection Box',
     ]);
   });
 });
