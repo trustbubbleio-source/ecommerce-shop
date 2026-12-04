@@ -1,5 +1,6 @@
 import { Button, cn } from '@akknerds/ui';
 import {
+  Calculator,
   ClipboardList,
   LayoutDashboard,
   LogOut,
@@ -8,13 +9,15 @@ import {
   Store,
   TicketPercent,
 } from 'lucide-react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/auth';
 
 export function AdminLayout() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isEkonomi = pathname === '/admin/ekonomi';
 
   return (
     <div className="bg-background min-h-screen">
@@ -56,6 +59,20 @@ export function AdminLayout() {
               >
                 <Package className="size-3.5" />
                 Orders
+              </NavLink>
+              <NavLink
+                to="/admin/ekonomi"
+                className={({ isActive }) =>
+                  cn(
+                    'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium',
+                    isActive
+                      ? 'bg-primary/15 text-primary'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )
+                }
+              >
+                <Calculator className="size-3.5" />
+                Ekonomi
               </NavLink>
               <NavLink
                 to="/admin/want-list"
@@ -123,7 +140,7 @@ export function AdminLayout() {
           </div>
         </div>
       </header>
-      <main className="container py-8">
+      <main className={isEkonomi ? undefined : 'container py-8'}>
         <Outlet />
       </main>
     </div>

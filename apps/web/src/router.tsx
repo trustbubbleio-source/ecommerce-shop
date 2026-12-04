@@ -200,6 +200,10 @@ export const routes: RouteObject[] = [
             element: lazyNamed(() => import('./pages/admin/order-detail'), 'AdminOrderDetailPage'),
           },
           {
+            path: 'ekonomi',
+            element: lazyNamed(() => import('./pages/admin/ekonomi'), 'AdminEkonomiPage'),
+          },
+          {
             path: 'want-list',
             element: lazyNamed(() => import('./pages/admin/want-list'), 'AdminWantListPage'),
           },
