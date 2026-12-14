@@ -1,6 +1,13 @@
 import type { Product } from '@akknerds/shared';
 import { Skeleton, cn } from '@akknerds/ui';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { KioskProductCard } from './product-card';
 
 const AUTO_SCROLL_PX_PER_SEC = 28;
@@ -72,10 +79,11 @@ export function KioskCarousel({
   isLoading?: boolean;
   className?: string;
 }) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const pausedRef = useRef(false);
+  const trackRef = useRef<HTMLDivElement>(null);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [durationSec, setDurationSec] = useState(40);
 
   useEffect(() => {
     setReducedMotion(prefersReducedMotion());
@@ -89,7 +97,7 @@ export function KioskCarousel({
 
   const loopItems = useMemo(() => {
     if (products.length === 0) return [];
-    // Two copies enable a seamless wrap when scrollLeft hits the midpoint.
+    // Two copies — CSS marquee translates by -50% for a seamless loop.
     return [0, 1].flatMap((copy) =>
       products.map((product) => ({
         product,
@@ -99,46 +107,51 @@ export function KioskCarousel({
     );
   }, [products]);
 
+  // Keep speed roughly constant regardless of how many cards are in the row.
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el || products.length === 0) return;
+
+    const measure = () => {
+      const half = el.scrollWidth / 2;
+      if (half > 0) setDurationSec(Math.max(12, half / AUTO_SCROLL_PX_PER_SEC));
+    };
+
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [products, loopItems.length]);
+
   const pause = () => {
-    pausedRef.current = true;
+    setPaused(true);
     if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
   };
 
   const scheduleResume = () => {
     if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
     resumeTimerRef.current = setTimeout(() => {
-      pausedRef.current = false;
+      setPaused(false);
     }, RESUME_AFTER_MS);
   };
 
+  // Window-level resume: dragging the Chrome window onto a touch display can
+  // leave a dangling pointerdown without pointerup on the track itself.
   useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || reducedMotion || products.length === 0) return;
-
-    let raf = 0;
-    let last = performance.now();
-
-    const tick = (now: number) => {
-      const dt = Math.min(now - last, 48);
-      last = now;
-
-      if (!pausedRef.current) {
-        el.scrollLeft += (AUTO_SCROLL_PX_PER_SEC * dt) / 1000;
-        const half = el.scrollWidth / 2;
-        if (half > 0 && el.scrollLeft >= half) {
-          el.scrollLeft -= half;
-        }
-      }
-
-      raf = requestAnimationFrame(tick);
+    const onUp = () => {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = setTimeout(() => setPaused(false), RESUME_AFTER_MS);
     };
-
-    raf = requestAnimationFrame(tick);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('blur', onUp);
     return () => {
-      cancelAnimationFrame(raf);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('blur', onUp);
       if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
     };
-  }, [products, reducedMotion]);
+  }, []);
 
   if (isLoading) return <CarouselSkeleton title={title} />;
   if (products.length === 0) return null;
@@ -150,12 +163,18 @@ export function KioskCarousel({
       aria-label={title}
     >
       <h2 className="text-2xl font-black tracking-tight sm:text-3xl">{title}</h2>
-      <div className="relative">
+      <div className="relative overflow-hidden">
         <CarouselEdgeFades />
         <div
-          ref={scrollerRef}
-          className="flex gap-3 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          ref={trackRef}
+          className="kiosk-marquee-track"
           data-testid="kiosk-carousel-track"
+          data-paused={paused || reducedMotion ? 'true' : 'false'}
+          style={
+            reducedMotion
+              ? undefined
+              : ({ '--kiosk-marquee-duration': `${durationSec}s` } as CSSProperties)
+          }
           onPointerDown={pause}
           onPointerUp={scheduleResume}
           onPointerCancel={scheduleResume}

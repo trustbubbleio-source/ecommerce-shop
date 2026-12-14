@@ -63,7 +63,9 @@ describe('Kiosk browse', () => {
     expect(screen.getByRole('heading', { name: 'Singles' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Exclusive' })).toBeInTheDocument();
     const home = screen.getByTestId('kiosk-home-rows');
-    const headings = [...home.querySelectorAll('h2')].map((el) => el.textContent);
+    const headings = [...home.querySelectorAll('[aria-roledescription="carousel"] > h2')].map(
+      (el) => el.textContent,
+    );
     expect(headings).toEqual(['New Product', 'Singles', 'Exclusive']);
     expect(screen.getAllByRole('link', { name: /New Drop Box/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: /Exclusive Bundle/i }).length).toBeGreaterThan(0);
