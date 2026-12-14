@@ -56,13 +56,16 @@
   animation: kiosk-marquee-scroll var(--kiosk-marquee-duration, 40s) linear infinite;
 }
 
+/* Manual swipe mode: drop the transform animation so native overflow scroll works. */
 .kiosk-marquee-track[data-paused='true'] {
-  animation-play-state: paused;
+  animation: none;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .kiosk-marquee-track {
     animation: none;
+    transform: none;
   }
 }
 

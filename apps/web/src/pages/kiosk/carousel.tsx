@@ -10,7 +10,8 @@ import {
 } from 'react';
 import { KioskProductCard } from './product-card';
 
-const AUTO_SCROLL_PX_PER_SEC = 28;
+/** Slightly snappier than the first pass — still readable on a wall display. */
+const AUTO_SCROLL_PX_PER_SEC = 40;
 const RESUME_AFTER_MS = 3_000;
 const CARD_WIDTH_CLASS = 'w-48';
 
@@ -20,6 +21,19 @@ function prefersReducedMotion() {
     return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)')?.matches);
   } catch {
     return false;
+  }
+}
+
+function readTranslateX(el: HTMLElement): number {
+  const raw = getComputedStyle(el).transform;
+  if (!raw || raw === 'none') return 0;
+  try {
+    return new DOMMatrixReadOnly(raw).m41;
+  } catch {
+    const match = raw.match(/matrix(?:3d)?\(([^)]+)\)/);
+    if (!match?.[1]) return 0;
+    const parts = match[1].split(',').map((part) => Number(part.trim()));
+    return parts.length === 16 ? (parts[12] ?? 0) : (parts[4] ?? 0);
   }
 }
 
@@ -79,11 +93,16 @@ export function KioskCarousel({
   isLoading?: boolean;
   className?: string;
 }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const reducedMotionRef = useRef(false);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [durationSec, setDurationSec] = useState(40);
+
+  const manual = paused || reducedMotion;
+  reducedMotionRef.current = reducedMotion;
 
   useEffect(() => {
     setReducedMotion(prefersReducedMotion());
@@ -114,7 +133,7 @@ export function KioskCarousel({
 
     const measure = () => {
       const half = el.scrollWidth / 2;
-      if (half > 0) setDurationSec(Math.max(12, half / AUTO_SCROLL_PX_PER_SEC));
+      if (half > 0) setDurationSec(Math.max(10, half / AUTO_SCROLL_PX_PER_SEC));
     };
 
     measure();
@@ -123,25 +142,36 @@ export function KioskCarousel({
     return () => ro?.disconnect();
   }, [products, loopItems.length]);
 
-  const pause = () => {
-    setPaused(true);
+  const clearResumeTimer = () => {
     if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
   };
 
   const scheduleResume = () => {
-    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    if (reducedMotionRef.current) return;
+    clearResumeTimer();
     resumeTimerRef.current = setTimeout(() => {
+      const viewport = viewportRef.current;
+      if (viewport) viewport.scrollLeft = 0;
       setPaused(false);
     }, RESUME_AFTER_MS);
+  };
+
+  /** Freeze the CSS marquee and hand the same visual offset to native scroll/swipe. */
+  const enterManual = () => {
+    const track = trackRef.current;
+    const viewport = viewportRef.current;
+    if (track && viewport && !paused) {
+      const x = readTranslateX(track);
+      viewport.scrollLeft = Math.max(0, -x);
+    }
+    setPaused(true);
+    clearResumeTimer();
   };
 
   // Window-level resume: dragging the Chrome window onto a touch display can
   // leave a dangling pointerdown without pointerup on the track itself.
   useEffect(() => {
-    const onUp = () => {
-      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
-      resumeTimerRef.current = setTimeout(() => setPaused(false), RESUME_AFTER_MS);
-    };
+    const onUp = () => scheduleResume();
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
     window.addEventListener('blur', onUp);
@@ -149,7 +179,7 @@ export function KioskCarousel({
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('blur', onUp);
-      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+      clearResumeTimer();
     };
   }, []);
 
@@ -163,37 +193,52 @@ export function KioskCarousel({
       aria-label={title}
     >
       <h2 className="text-2xl font-black tracking-tight sm:text-3xl">{title}</h2>
-      <div className="relative overflow-hidden">
+      <div className="relative">
         <CarouselEdgeFades />
         <div
-          ref={trackRef}
-          className="kiosk-marquee-track"
+          ref={viewportRef}
+          className={cn(
+            'relative',
+            manual
+              ? 'touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+              : 'overflow-hidden',
+          )}
           data-testid="kiosk-carousel-track"
-          data-paused={paused || reducedMotion ? 'true' : 'false'}
-          style={
-            reducedMotion
-              ? undefined
-              : ({ '--kiosk-marquee-duration': `${durationSec}s` } as CSSProperties)
-          }
-          onPointerDown={pause}
+          onPointerDown={enterManual}
           onPointerUp={scheduleResume}
           onPointerCancel={scheduleResume}
-          onTouchStart={pause}
+          onTouchStart={enterManual}
           onTouchEnd={scheduleResume}
           onWheel={() => {
-            pause();
+            enterManual();
+            scheduleResume();
+          }}
+          onScroll={() => {
+            if (!paused) return;
+            clearResumeTimer();
             scheduleResume();
           }}
         >
-          {loopItems.map(({ product, key, priority }) => (
-            <div key={key} className={cn(CARD_WIDTH_CLASS, 'shrink-0')}>
-              <KioskProductCard
-                product={product}
-                priority={priority}
-                className="[content-visibility:visible]"
-              />
-            </div>
-          ))}
+          <div
+            ref={trackRef}
+            className="kiosk-marquee-track"
+            data-paused={manual ? 'true' : 'false'}
+            style={
+              reducedMotion
+                ? undefined
+                : ({ '--kiosk-marquee-duration': `${durationSec}s` } as CSSProperties)
+            }
+          >
+            {loopItems.map(({ product, key, priority }) => (
+              <div key={key} className={cn(CARD_WIDTH_CLASS, 'shrink-0')}>
+                <KioskProductCard
+                  product={product}
+                  priority={priority}
+                  className="[content-visibility:visible]"
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
