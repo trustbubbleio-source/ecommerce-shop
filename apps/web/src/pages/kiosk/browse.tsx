@@ -5,13 +5,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import logo from '../../assets/rarity/onemorerip-logo-transparent-bg-white.png';
 import { CATEGORY_TILES, SITE } from '../../config/site';
-import { useInfiniteProducts } from '../../hooks/use-products';
+import { useInfiniteProducts, useProducts } from '../../hooks/use-products';
+import { KioskHomeRows } from './carousel';
 import { KioskKeyboard } from './keyboard';
 import { KioskProductCard } from './product-card';
 import { KioskScrollRootContext } from './scroll-root';
 
 /** Explicit pages keep swipe lighter than infinite auto-load. */
 const KIOSK_PAGE_SIZE = 12;
+const KIOSK_HOME_ROW_SIZE = 24;
 const SEARCH_DEBOUNCE_MS = 180;
 
 const KIOSK_CATEGORY_TABS: { value: ProductCategory | 'all'; label: string }[] = [
@@ -51,7 +53,9 @@ export function KioskBrowsePage() {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [scrollRoot, setScrollRoot] = useState<HTMLElement | null>(null);
 
-  // Idle reset navigates to `/kiosk` without remounting — keep the field in sync.
+  const isHome = !search.trim() && category === 'all';
+
+  // Keep the search field in sync when URL params change without remounting.
   useEffect(() => {
     setDraft(search);
     if (!search) setKeyboardOpen(false);
@@ -80,7 +84,34 @@ export function KioskBrowsePage() {
     return () => window.clearTimeout(timer);
   }, [draft, search, category, setSearchParams]);
 
-  const query = useMemo(
+  const newQuery = useMemo(
+    () => ({ isNew: true, inStock: true, sort: 'newest' as const, limit: KIOSK_HOME_ROW_SIZE }),
+    [],
+  );
+  const exclusiveQuery = useMemo(
+    () => ({
+      featured: true,
+      inStock: true,
+      sort: 'featured' as const,
+      limit: KIOSK_HOME_ROW_SIZE,
+    }),
+    [],
+  );
+  const singlesQuery = useMemo(
+    () => ({
+      category: 'single-card' as const,
+      inStock: true,
+      sort: 'featured' as const,
+      limit: KIOSK_HOME_ROW_SIZE,
+    }),
+    [],
+  );
+
+  const newProducts = useProducts(newQuery, { enabled: isHome });
+  const exclusiveProducts = useProducts(exclusiveQuery, { enabled: isHome });
+  const singlesProducts = useProducts(singlesQuery, { enabled: isHome });
+
+  const gridQuery = useMemo(
     () => ({
       search: search || undefined,
       category,
@@ -89,14 +120,14 @@ export function KioskBrowsePage() {
     }),
     [search, category],
   );
-  const products = useInfiniteProducts(query);
+  const products = useInfiniteProducts(gridQuery, { enabled: !isHome });
 
   const flatProducts = useMemo(
     () => products.data?.pages.flatMap((page) => page.products) ?? [],
     [products.data?.pages],
   );
-  const isInitialLoading = products.isLoading && !products.data;
-  const isCatalogError = products.isError && !products.data;
+  const isInitialLoading = !isHome && products.isLoading && !products.data;
+  const isCatalogError = !isHome && products.isError && !products.data;
 
   const clearSearch = () => {
     setDraft('');
@@ -212,82 +243,105 @@ export function KioskBrowsePage() {
           ref={setScrollRoot}
           className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-8 pb-10 pt-2 [scrollbar-gutter:stable]"
         >
-          {isInitialLoading ? <GridSkeleton /> : null}
+          {isHome ? (
+            <KioskHomeRows
+              newProducts={newProducts.data?.products ?? []}
+              exclusiveProducts={exclusiveProducts.data?.products ?? []}
+              singlesProducts={singlesProducts.data?.products ?? []}
+              newLoading={newProducts.isLoading}
+              exclusiveLoading={exclusiveProducts.isLoading}
+              singlesLoading={singlesProducts.isLoading}
+              newError={newProducts.isError}
+              exclusiveError={exclusiveProducts.isError}
+              singlesError={singlesProducts.isError}
+              onRetry={() => {
+                void newProducts.refetch();
+                void exclusiveProducts.refetch();
+                void singlesProducts.refetch();
+              }}
+            />
+          ) : (
+            <>
+              {isInitialLoading ? <GridSkeleton /> : null}
 
-          {isCatalogError ? (
-            <div className="flex flex-col items-center justify-center gap-6 py-24 text-center">
-              <AlertCircle className="text-destructive size-12" aria-hidden />
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold">Couldn&apos;t load products</h2>
-                <p className="text-muted-foreground text-xl">Check the connection and try again.</p>
-              </div>
-              <Button
-                type="button"
-                size="lg"
-                className="h-16 min-w-[12rem] rounded-2xl text-xl"
-                onClick={() => void products.refetch()}
-              >
-                Try again
-              </Button>
-            </div>
-          ) : null}
-
-          {!isInitialLoading && !isCatalogError && flatProducts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-              <PackageOpen className="text-muted-foreground size-12" aria-hidden />
-              <h2 className="text-3xl font-bold">No products found</h2>
-              <p className="text-muted-foreground text-xl">
-                {hasFilters ? 'Try another search or category.' : 'Nothing in stock right now.'}
-              </p>
-              {hasFilters ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="h-14 rounded-2xl text-lg"
-                  onClick={() => {
-                    setDraft('');
-                    setSearchParams({}, { replace: true });
-                  }}
-                >
-                  Clear filters
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-
-          {!isInitialLoading && !isCatalogError && flatProducts.length > 0 ? (
-            <div className="flex flex-col gap-6">
-              <div className="grid grid-cols-4 gap-3">
-                {flatProducts.map((product, index) => (
-                  <KioskProductCard
-                    key={product.id}
-                    product={product}
-                    priority={index < 8}
-                  />
-                ))}
-              </div>
-
-              {products.hasNextPage ? (
-                <div className="flex justify-center pb-4">
+              {isCatalogError ? (
+                <div className="flex flex-col items-center justify-center gap-6 py-24 text-center">
+                  <AlertCircle className="text-destructive size-12" aria-hidden />
+                  <div className="space-y-2">
+                    <h2 className="text-3xl font-bold">Couldn&apos;t load products</h2>
+                    <p className="text-muted-foreground text-xl">
+                      Check the connection and try again.
+                    </p>
+                  </div>
                   <Button
                     type="button"
-                    variant="outline"
                     size="lg"
-                    className="h-16 min-w-[14rem] rounded-2xl text-xl"
-                    disabled={products.isFetchingNextPage}
-                    onClick={() => void products.fetchNextPage()}
+                    className="h-16 min-w-[12rem] rounded-2xl text-xl"
+                    onClick={() => void products.refetch()}
                   >
-                    {products.isFetchingNextPage ? (
-                      <Spinner className="size-6" label="Loading more" />
-                    ) : (
-                      'Load more'
-                    )}
+                    Try again
                   </Button>
                 </div>
               ) : null}
-            </div>
-          ) : null}
+
+              {!isInitialLoading && !isCatalogError && flatProducts.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
+                  <PackageOpen className="text-muted-foreground size-12" aria-hidden />
+                  <h2 className="text-3xl font-bold">No products found</h2>
+                  <p className="text-muted-foreground text-xl">
+                    {hasFilters ? 'Try another search or category.' : 'Nothing in stock right now.'}
+                  </p>
+                  {hasFilters ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="h-14 rounded-2xl text-lg"
+                      onClick={() => {
+                        setDraft('');
+                        setSearchParams({}, { replace: true });
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {!isInitialLoading && !isCatalogError && flatProducts.length > 0 ? (
+                <div className="flex flex-col gap-6">
+                  <div className="grid grid-cols-4 gap-3">
+                    {flatProducts.map((product, index) => (
+                      <KioskProductCard
+                        key={product.id}
+                        product={product}
+                        priority={index < 8}
+                      />
+                    ))}
+                  </div>
+
+                  {products.hasNextPage ? (
+                    <div className="flex justify-center pb-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        className="h-16 min-w-[14rem] rounded-2xl text-xl"
+                        disabled={products.isFetchingNextPage}
+                        onClick={() => void products.fetchNextPage()}
+                      >
+                        {products.isFetchingNextPage ? (
+                          <Spinner className="size-6" label="Loading more" />
+                        ) : (
+                          'Load more'
+                        )}
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </>
+          )}
         </div>
       </KioskScrollRootContext.Provider>
 

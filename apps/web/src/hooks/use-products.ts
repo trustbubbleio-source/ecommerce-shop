@@ -67,7 +67,10 @@ export function useProducts(query: ProductsQuery = {}, options?: { enabled?: boo
 }
 
 /** Paginated shop catalogue — load more appends the next offset page. */
-export function useInfiniteProducts(query: ProductsQuery = {}) {
+export function useInfiniteProducts(
+  query: ProductsQuery = {},
+  options?: { enabled?: boolean },
+) {
   const pageSize = query.limit ?? SHOP_PAGE_SIZE;
   return useInfiniteQuery({
     queryKey: productKeys.infinite(query),
@@ -83,6 +86,7 @@ export function useInfiniteProducts(query: ProductsQuery = {}) {
       return lastOffset + pageSize;
     },
     staleTime: SHOP_STALE_TIME,
+    enabled: options?.enabled ?? true,
   });
 }
 

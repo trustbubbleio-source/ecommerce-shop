@@ -1,0 +1,267 @@
+import type { Product } from '@akknerds/shared';
+import { Skeleton, cn } from '@akknerds/ui';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { KioskProductCard } from './product-card';
+
+const AUTO_SCROLL_PX_PER_SEC = 28;
+const RESUME_AFTER_MS = 3_000;
+const CARD_WIDTH_CLASS = 'w-48';
+
+function prefersReducedMotion() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  try {
+    return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)')?.matches);
+  } catch {
+    return false;
+  }
+}
+
+/** Soft smoke fades so cards dissolve into the edges instead of hard-clipping. */
+function CarouselEdgeFades() {
+  return (
+    <>
+      <div
+        className="from-background via-background/85 pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r to-transparent sm:w-28"
+        aria-hidden
+      />
+      <div
+        className="from-background via-background/85 pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l to-transparent sm:w-28"
+        aria-hidden
+      />
+    </>
+  );
+}
+
+function CarouselSkeleton({ title }: { title: string }) {
+  return (
+    <section aria-busy="true" aria-label={title} className="flex flex-col gap-3">
+      <h2 className="text-2xl font-black tracking-tight sm:text-3xl">{title}</h2>
+      <div className="relative">
+        <CarouselEdgeFades />
+        <div className="flex gap-3 overflow-hidden">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div
+              key={i}
+              className={cn(
+                CARD_WIDTH_CLASS,
+                'bg-card/50 shrink-0 overflow-hidden rounded-lg border border-white/5',
+              )}
+            >
+              <Skeleton className="aspect-[5/7] w-full rounded-none" />
+              <div className="flex flex-col gap-1.5 p-2.5">
+                <Skeleton className="h-3 w-1/3" />
+                <Skeleton className="h-4 w-4/5" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function KioskCarousel({
+  title,
+  products,
+  isLoading = false,
+  className,
+}: {
+  title: string;
+  products: Product[];
+  isLoading?: boolean;
+  className?: string;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    setReducedMotion(prefersReducedMotion());
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!mq?.addEventListener) return;
+    const onChange = () => setReducedMotion(Boolean(mq.matches));
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const loopItems = useMemo(() => {
+    if (products.length === 0) return [];
+    // Two copies enable a seamless wrap when scrollLeft hits the midpoint.
+    return [0, 1].flatMap((copy) =>
+      products.map((product) => ({
+        product,
+        key: `${product.id}-${copy}`,
+        priority: copy === 0,
+      })),
+    );
+  }, [products]);
+
+  const pause = () => {
+    pausedRef.current = true;
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+  };
+
+  const scheduleResume = () => {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      pausedRef.current = false;
+    }, RESUME_AFTER_MS);
+  };
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || reducedMotion || products.length === 0) return;
+
+    let raf = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 48);
+      last = now;
+
+      if (!pausedRef.current) {
+        el.scrollLeft += (AUTO_SCROLL_PX_PER_SEC * dt) / 1000;
+        const half = el.scrollWidth / 2;
+        if (half > 0 && el.scrollLeft >= half) {
+          el.scrollLeft -= half;
+        }
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, [products, reducedMotion]);
+
+  if (isLoading) return <CarouselSkeleton title={title} />;
+  if (products.length === 0) return null;
+
+  return (
+    <section
+      className={cn('flex flex-col gap-3', className)}
+      aria-roledescription="carousel"
+      aria-label={title}
+    >
+      <h2 className="text-2xl font-black tracking-tight sm:text-3xl">{title}</h2>
+      <div className="relative">
+        <CarouselEdgeFades />
+        <div
+          ref={scrollerRef}
+          className="flex gap-3 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          data-testid="kiosk-carousel-track"
+          onPointerDown={pause}
+          onPointerUp={scheduleResume}
+          onPointerCancel={scheduleResume}
+          onTouchStart={pause}
+          onTouchEnd={scheduleResume}
+          onWheel={() => {
+            pause();
+            scheduleResume();
+          }}
+        >
+          {loopItems.map(({ product, key, priority }) => (
+            <div key={key} className={cn(CARD_WIDTH_CLASS, 'shrink-0')}>
+              <KioskProductCard
+                product={product}
+                priority={priority}
+                className="[content-visibility:visible]"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function KioskHomeRows({
+  newProducts,
+  exclusiveProducts,
+  singlesProducts,
+  newLoading,
+  exclusiveLoading,
+  singlesLoading,
+  newError,
+  exclusiveError,
+  singlesError,
+  onRetry,
+}: {
+  newProducts: Product[];
+  exclusiveProducts: Product[];
+  singlesProducts: Product[];
+  newLoading: boolean;
+  exclusiveLoading: boolean;
+  singlesLoading: boolean;
+  newError: boolean;
+  exclusiveError: boolean;
+  singlesError: boolean;
+  onRetry: () => void;
+}) {
+  const allLoading = newLoading && exclusiveLoading && singlesLoading;
+  const allEmpty =
+    !allLoading &&
+    newProducts.length === 0 &&
+    exclusiveProducts.length === 0 &&
+    singlesProducts.length === 0;
+  const anyError =
+    (newError && newProducts.length === 0) ||
+    (exclusiveError && exclusiveProducts.length === 0) ||
+    (singlesError && singlesProducts.length === 0);
+
+  if (allEmpty && anyError) {
+    return (
+      <HomeMessage
+        title="Couldn't load products"
+        body="Check the connection and try again."
+        action={
+          <button
+            type="button"
+            className="bg-primary text-primary-foreground h-16 min-w-[12rem] rounded-2xl px-8 text-xl font-semibold"
+            onClick={onRetry}
+          >
+            Try again
+          </button>
+        }
+      />
+    );
+  }
+
+  if (allEmpty) {
+    return (
+      <HomeMessage title="Nothing in stock right now." body="Check back soon for new drops." />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-8" data-testid="kiosk-home-rows">
+      <KioskCarousel title="New Product" products={newProducts} isLoading={newLoading} />
+      <KioskCarousel title="Singles" products={singlesProducts} isLoading={singlesLoading} />
+      <KioskCarousel title="Exclusive" products={exclusiveProducts} isLoading={exclusiveLoading} />
+    </div>
+  );
+}
+
+function HomeMessage({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
+      <h2 className="text-3xl font-bold">{title}</h2>
+      <p className="text-muted-foreground text-xl">{body}</p>
+      {action}
+    </div>
+  );
+}

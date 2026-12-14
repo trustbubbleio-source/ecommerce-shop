@@ -16,9 +16,11 @@ import { KioskLazyImage } from './lazy-image';
 export function KioskProductCard({
   product,
   priority = false,
+  className,
 }: {
   product: Product;
   priority?: boolean;
+  className?: string;
 }) {
   const soldOut = product.stock <= 0;
   const imagePath = primaryProductImage(product);
@@ -33,6 +35,7 @@ export function KioskProductCard({
       className={cn(
         'bg-card/80 border-border/60 tap-highlight-none flex h-full flex-col overflow-hidden rounded-lg border',
         'content-visibility-auto contain-intrinsic-kiosk-card',
+        className,
       )}
       aria-label={`${product.name}, ${languageLabel(product.language)}, ${soldOut ? 'sold out' : 'in stock'}`}
     >
