@@ -56,9 +56,10 @@ export function KioskBrowsePage() {
   const isHome = !search.trim() && category === 'all';
 
   // Keep the search field in sync when URL params change without remounting.
+  // Do not auto-close the keyboard when the last character is deleted — that
+  // felt like the search bar "gave up" mid-edit on the touch display.
   useEffect(() => {
     setDraft(search);
-    if (!search) setKeyboardOpen(false);
   }, [search]);
 
   const writeParams = (patch: { search?: string; category?: ProductCategory | 'all' }) => {
@@ -84,14 +85,21 @@ export function KioskBrowsePage() {
     return () => window.clearTimeout(timer);
   }, [draft, search, category, setSearchParams]);
 
+  const kioskCatalogue = { inStock: true, includeStoreOnly: true } as const;
+
   const newQuery = useMemo(
-    () => ({ isNew: true, inStock: true, sort: 'newest' as const, limit: KIOSK_HOME_ROW_SIZE }),
+    () => ({
+      ...kioskCatalogue,
+      isNew: true,
+      sort: 'newest' as const,
+      limit: KIOSK_HOME_ROW_SIZE,
+    }),
     [],
   );
   const exclusiveQuery = useMemo(
     () => ({
+      ...kioskCatalogue,
       featured: true,
-      inStock: true,
       sort: 'featured' as const,
       limit: KIOSK_HOME_ROW_SIZE,
     }),
@@ -99,8 +107,8 @@ export function KioskBrowsePage() {
   );
   const singlesQuery = useMemo(
     () => ({
+      ...kioskCatalogue,
       category: 'single-card' as const,
-      inStock: true,
       sort: 'featured' as const,
       limit: KIOSK_HOME_ROW_SIZE,
     }),
@@ -113,9 +121,9 @@ export function KioskBrowsePage() {
 
   const gridQuery = useMemo(
     () => ({
+      ...kioskCatalogue,
       search: search || undefined,
       category,
-      inStock: true,
       limit: KIOSK_PAGE_SIZE,
     }),
     [search, category],

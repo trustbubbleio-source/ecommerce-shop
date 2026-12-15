@@ -8,12 +8,15 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { KioskProductCard } from './product-card';
 
 /** Slightly snappier than the first pass — still readable on a wall display. */
 const AUTO_SCROLL_PX_PER_SEC = 40;
 const RESUME_AFTER_MS = 3_000;
 const CARD_WIDTH_CLASS = 'w-48';
+/** Keep each marquee half wide enough that the loop feels continuous. */
+const MIN_CARDS_PER_HALF = 6;
 
 function prefersReducedMotion() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -97,12 +100,14 @@ export function KioskCarousel({
   const trackRef = useRef<HTMLDivElement>(null);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const reducedMotionRef = useRef(false);
+  const pausedRef = useRef(false);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [durationSec, setDurationSec] = useState(40);
 
   const manual = paused || reducedMotion;
   reducedMotionRef.current = reducedMotion;
+  pausedRef.current = paused;
 
   useEffect(() => {
     setReducedMotion(prefersReducedMotion());
@@ -116,12 +121,16 @@ export function KioskCarousel({
 
   const loopItems = useMemo(() => {
     if (products.length === 0) return [];
-    // Two copies — CSS marquee translates by -50% for a seamless loop.
+    // Pad a half-loop so short catalogues still feel infinite, then duplicate for -50% wrap.
+    const unit: Product[] = [];
+    while (unit.length < MIN_CARDS_PER_HALF) {
+      unit.push(...products);
+    }
     return [0, 1].flatMap((copy) =>
-      products.map((product) => ({
+      unit.map((product, index) => ({
         product,
-        key: `${product.id}-${copy}`,
-        priority: copy === 0,
+        key: `${product.id}-${copy}-${index}`,
+        priority: copy === 0 && index < 8,
       })),
     );
   }, [products]);
@@ -152,24 +161,31 @@ export function KioskCarousel({
     resumeTimerRef.current = setTimeout(() => {
       const viewport = viewportRef.current;
       if (viewport) viewport.scrollLeft = 0;
+      pausedRef.current = false;
       setPaused(false);
     }, RESUME_AFTER_MS);
   };
 
-  /** Freeze the CSS marquee and hand the same visual offset to native scroll/swipe. */
+  /**
+   * Freeze the CSS marquee and hand the offset to native scroll in the same
+   * frame as the first touch — otherwise the opening swipe is eaten by React.
+   */
   const enterManual = () => {
     const track = trackRef.current;
     const viewport = viewportRef.current;
-    if (track && viewport && !paused) {
-      const x = readTranslateX(track);
-      viewport.scrollLeft = Math.max(0, -x);
+    let scrollTo = viewport?.scrollLeft ?? 0;
+    if (track && viewport && !pausedRef.current) {
+      scrollTo = Math.max(0, -readTranslateX(track));
     }
-    setPaused(true);
     clearResumeTimer();
+    flushSync(() => {
+      pausedRef.current = true;
+      setPaused(true);
+    });
+    if (viewport) viewport.scrollLeft = scrollTo;
   };
 
-  // Window-level resume: dragging the Chrome window onto a touch display can
-  // leave a dangling pointerdown without pointerup on the track itself.
+  // Window-level resume: dangling pointer events when moving between displays.
   useEffect(() => {
     const onUp = () => scheduleResume();
     window.addEventListener('pointerup', onUp);
@@ -182,6 +198,24 @@ export function KioskCarousel({
       clearResumeTimer();
     };
   }, []);
+
+  // Seamless wrap while the user is manually scrubbing the infinite track.
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || !manual) return;
+
+    const onScroll = () => {
+      const half = viewport.scrollWidth / 2;
+      if (half <= 0) return;
+      if (viewport.scrollLeft >= half) viewport.scrollLeft -= half;
+      else if (viewport.scrollLeft <= 0) viewport.scrollLeft += half;
+      clearResumeTimer();
+      scheduleResume();
+    };
+
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+    return () => viewport.removeEventListener('scroll', onScroll);
+  }, [manual]);
 
   if (isLoading) return <CarouselSkeleton title={title} />;
   if (products.length === 0) return null;
@@ -198,10 +232,8 @@ export function KioskCarousel({
         <div
           ref={viewportRef}
           className={cn(
-            'relative',
-            manual
-              ? 'touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-              : 'overflow-hidden',
+            'relative touch-pan-x overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            manual ? 'overflow-x-auto' : 'overflow-hidden',
           )}
           data-testid="kiosk-carousel-track"
           onPointerDown={enterManual}
@@ -211,11 +243,6 @@ export function KioskCarousel({
           onTouchEnd={scheduleResume}
           onWheel={() => {
             enterManual();
-            scheduleResume();
-          }}
-          onScroll={() => {
-            if (!paused) return;
-            clearResumeTimer();
             scheduleResume();
           }}
         >

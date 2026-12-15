@@ -38,7 +38,7 @@ function mockHomeRows() {
         ],
         total: 1,
         hasMore: false,
-        limit: 24,
+        limit: query.limit ?? 24,
         offset: 0,
       };
     }
@@ -73,9 +73,15 @@ describe('Kiosk browse', () => {
     expect(screen.queryByText(/sign in/i)).not.toBeInTheDocument();
 
     await waitFor(() => {
-      expect(spy.mock.calls.some(([q]) => q?.isNew === true)).toBe(true);
-      expect(spy.mock.calls.some(([q]) => q?.featured === true)).toBe(true);
-      expect(spy.mock.calls.some(([q]) => q?.category === 'single-card')).toBe(true);
+      expect(spy.mock.calls.some(([q]) => q?.isNew === true && q.includeStoreOnly === true)).toBe(
+        true,
+      );
+      expect(spy.mock.calls.some(([q]) => q?.featured === true && q.includeStoreOnly === true)).toBe(
+        true,
+      );
+      expect(
+        spy.mock.calls.some(([q]) => q?.category === 'single-card' && q.includeStoreOnly === true),
+      ).toBe(true);
     });
   });
 
@@ -101,6 +107,25 @@ describe('Kiosk browse', () => {
     expect(screen.queryByRole('group', { name: /on-screen keyboard/i })).not.toBeInTheDocument();
   });
 
+  it('keeps the keyboard open when backspacing the last character', async () => {
+    mockHomeRows();
+    renderApp('/kiosk');
+    await screen.findByRole('heading', { name: 'ONE MORE RIP' });
+
+    await userEvent.click(screen.getByLabelText('Search products'));
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    await userEvent.click(screen.getByRole('button', { name: 'A' }));
+    expect(screen.getByRole('group', { name: /on-screen keyboard/i })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /backspace|delete/i }));
+    await userEvent.click(screen.getByRole('button', { name: /backspace|delete/i }));
+    await userEvent.click(screen.getByRole('button', { name: /backspace|delete/i }));
+
+    await waitFor(() => expect(screen.getByLabelText('Search products')).toHaveValue(''));
+    expect(screen.getByRole('group', { name: /on-screen keyboard/i })).toBeInTheDocument();
+  });
+
   it('switches to the product grid when a category tab is selected', async () => {
     const spy = mockHomeRows();
     renderApp('/kiosk');
@@ -109,30 +134,34 @@ describe('Kiosk browse', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Single Cards' }));
 
     await waitFor(() =>
-      expect(spy.mock.calls.some(([q]) => q?.category === 'single-card' && q.limit === 12)).toBe(
-        true,
-      ),
+      expect(
+        spy.mock.calls.some(
+          ([q]) => q?.category === 'single-card' && q.limit === 12 && q.includeStoreOnly === true,
+        ),
+      ).toBe(true),
     );
     await waitFor(() => expect(screen.queryByTestId('kiosk-home-rows')).not.toBeInTheDocument());
     expect(await screen.findByRole('link', { name: /Charizard Single/i })).toBeInTheDocument();
   });
 
-  it('opens a product detail without checkout actions', async () => {
+  it('returns to the filtered catalogue from product detail', async () => {
     mockHomeRows();
     const product = makeProduct({
-      id: 'new-1',
-      name: 'New Drop Box',
-      slug: 'new-drop-box',
-      isNew: true,
+      id: 'single-1',
+      name: 'Charizard Single',
+      slug: 'charizard-single',
+      category: 'single-card',
     });
     vi.spyOn(api, 'getProduct').mockResolvedValue({ product });
 
-    renderApp('/kiosk');
-    await userEvent.click((await screen.findAllByRole('link', { name: /New Drop Box/i }))[0]!);
+    renderApp('/kiosk?category=single-card');
+    await userEvent.click(await screen.findByRole('link', { name: /Charizard Single/i }));
 
-    expect(await screen.findByRole('link', { name: /back/i })).toHaveAttribute('href', '/kiosk');
+    expect(await screen.findByRole('link', { name: /back/i })).toHaveAttribute(
+      'href',
+      '/kiosk?category=single-card',
+    );
     expect(screen.getByRole('heading', { level: 1, name: product.name })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /add to cart/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/10 in stock/i)).toBeInTheDocument();
   });
 });

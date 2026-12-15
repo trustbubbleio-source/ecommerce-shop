@@ -8,7 +8,7 @@ import {
   resolveProductThumbUrl,
 } from '@akknerds/shared';
 import { cn } from '@akknerds/ui';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PriceTag } from '../../components/product/price-tag';
 import { LanguageFlag } from '../../components/product/language-flag';
 import { KioskLazyImage } from './lazy-image';
@@ -22,16 +22,19 @@ export function KioskProductCard({
   priority?: boolean;
   className?: string;
 }) {
+  const [searchParams] = useSearchParams();
   const soldOut = product.stock <= 0;
   const imagePath = primaryProductImage(product);
   const imageKey = productImageObjectKey(imagePath);
   const imageUrl = resolveAssetUrl(imagePath, import.meta.env.VITE_ASSET_CDN_URL);
   const thumbUrl = resolveProductThumbUrl(imagePath, import.meta.env.VITE_ASSET_CDN_URL);
+  const fromQuery = searchParams.toString();
+  const from = fromQuery ? `/kiosk?${fromQuery}` : '/kiosk';
 
   return (
     <Link
       to={`/kiosk/product/${product.slug}`}
-      state={{ product }}
+      state={{ product, from }}
       className={cn(
         'bg-card/80 border-border/60 tap-highlight-none flex h-full flex-col overflow-hidden rounded-lg border',
         'content-visibility-auto contain-intrinsic-kiosk-card',

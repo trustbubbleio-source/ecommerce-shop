@@ -31,10 +31,17 @@ function seededProduct(state: unknown, slug: string | undefined): Product | unde
   return product?.slug === slug ? product : undefined;
 }
 
+function backHref(state: unknown): string {
+  if (!state || typeof state !== 'object') return '/kiosk';
+  const from = (state as { from?: unknown }).from;
+  return typeof from === 'string' && from.startsWith('/kiosk') ? from : '/kiosk';
+}
+
 export function KioskProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const seed = seededProduct(location.state, slug);
+  const catalogueHref = backHref(location.state);
   const { data, isLoading, isError, refetch, isFetching } = useProduct(slug);
   const product = data?.product ?? seed;
   const [activeImage, setActiveImage] = useState(0);
@@ -60,7 +67,7 @@ export function KioskProductDetailPage() {
             Try again
           </Button>
           <Button asChild size="lg" variant="outline" className="h-16 rounded-2xl px-8 text-xl">
-            <Link to="/kiosk">Back to catalogue</Link>
+            <Link to={catalogueHref}>Back to catalogue</Link>
           </Button>
         </div>
       </div>
@@ -73,7 +80,7 @@ export function KioskProductDetailPage() {
   const gallery = productImageUrls(product, import.meta.env.VITE_ASSET_CDN_URL);
   const isCardStyle = isCardStyleCategory(product.category);
   const mainAspect = isCardStyle ? 'aspect-[5/7]' : 'aspect-square';
-  const mainFit = isCardStyle ? 'object-contain p-6' : 'object-cover';
+  const mainFit = isCardStyle ? 'object-contain p-4' : 'object-cover';
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -84,7 +91,7 @@ export function KioskProductDetailPage() {
           size="lg"
           className="h-14 rounded-2xl border-white/15 bg-white/5 px-5 text-lg"
         >
-          <Link to="/kiosk">
+          <Link to={catalogueHref}>
             <ArrowLeft className="mr-2 size-5" />
             Back
           </Link>
@@ -92,10 +99,10 @@ export function KioskProductDetailPage() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-8 pb-12 pt-4">
-        <div className="mx-auto flex max-w-2xl flex-col gap-6">
+        <div className="mx-auto flex max-w-xl flex-col gap-6">
           <div
             className={cn(
-              'border-border/60 bg-muted/20 relative overflow-hidden rounded-3xl border',
+              'border-border/60 bg-muted/20 relative mx-auto w-full max-w-sm overflow-hidden rounded-3xl border',
               mainAspect,
             )}
           >

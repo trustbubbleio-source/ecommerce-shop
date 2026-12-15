@@ -27,6 +27,8 @@ export interface ProductsQuery {
   condition?: CardCondition;
   featured?: boolean;
   isNew?: boolean;
+  /** When true, include store-only products (in-store kiosk catalogue). */
+  includeStoreOnly?: boolean;
   limit?: number;
   offset?: number;
 }

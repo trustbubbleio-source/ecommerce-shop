@@ -32,6 +32,8 @@ const productQuerySchema = z.object({
   condition: z.enum(CARD_CONDITIONS).optional(),
   featured: bool.optional(),
   isNew: bool.optional(),
+  /** In-store kiosk: include store-only SKUs alongside web catalogue. */
+  includeStoreOnly: bool.optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
   offset: z.coerce.number().int().min(0).optional(),
 });
@@ -50,8 +52,8 @@ export function productRoutes(deps: AppDeps) {
       maxPrice: q.maxPrice,
       // Public catalogue only shows sellable stock (admin list still includes OOS).
       inStockOnly: true,
-      // Store-only / offline / inactive products stay out of the webshop.
-      storeOnly: false,
+      // Store-only stays out of the webshop unless the in-store kiosk asks for them.
+      storeOnly: q.includeStoreOnly ? undefined : false,
       inactive: false,
       language: q.language,
       condition: q.condition,

@@ -172,6 +172,13 @@ describe('GET /api/products/:idOrSlug', () => {
     const { data: list } = await jsonRequest(app, 'GET', '/api/products?category=accessory');
     expect(list.products.every((p: { id: string }) => p.id !== created.id)).toBe(true);
 
+    const { data: kioskList } = await jsonRequest(
+      app,
+      'GET',
+      '/api/products?category=accessory&includeStoreOnly=true',
+    );
+    expect(kioskList.products.some((p: { id: string }) => p.id === created.id)).toBe(true);
+
     const { res, data } = await jsonRequest(app, 'GET', `/api/products/${created.slug}`);
     expect(res.status).toBe(200);
     expect(data.product.id).toBe(created.id);
