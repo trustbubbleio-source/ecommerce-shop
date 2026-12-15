@@ -14,7 +14,15 @@ function menuPathActive(items: { to: string }[], pathname: string): boolean {
   return items.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
 }
 
-function navLinkClass(isActive: boolean, highlight = false): string {
+function navLinkClass(isActive: boolean, highlight: boolean | 'festive' = false): string {
+  if (highlight === 'festive') {
+    return cn(
+      'rounded-lg px-3 py-2 text-sm font-semibold transition-[color,text-shadow]',
+      'text-red-300 hover:text-amber-200',
+      '[text-shadow:0_0_10px_hsla(0,80%,55%,0.4)] hover:[text-shadow:0_0_14px_hsla(40,90%,55%,0.5)]',
+      isActive && 'text-amber-200 [text-shadow:0_0_16px_hsla(40,90%,55%,0.6)]',
+    );
+  }
   if (highlight) {
     return cn(
       'rounded-lg px-3 py-2 text-sm font-semibold transition-[color,text-shadow]',

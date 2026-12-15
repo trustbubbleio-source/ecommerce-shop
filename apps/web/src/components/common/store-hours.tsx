@@ -1,6 +1,10 @@
 import { cn } from '@akknerds/ui';
 import { Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {
+  findHolidayEntry,
+  isHolidayHoursSeason,
+} from '../../config/christmas-hours';
 import { SITE } from '../../config/site';
 
 type StoreHoursProps = {
@@ -99,10 +103,15 @@ export function StoreHours({ className, showNote = true }: StoreHoursProps) {
   );
 }
 
-/** Home teaser: today's hours only, with a link to the full Contact schedule. */
+/** Home teaser: today's hours only, with a link to the full Contact / holiday schedule. */
 export function TodaysStoreHours({ className }: { className?: string }) {
+  const holiday = isHolidayHoursSeason() ? findHolidayEntry() : undefined;
   const status = getTodayStoreStatus();
-  const message = todayStoreMessage(status);
+  const message = holiday
+    ? holiday.open
+      ? `Today we're open ${holiday.open} (holiday hours).`
+      : `Today the store is closed (holiday hours).`
+    : todayStoreMessage(status);
 
   return (
     <div className={cn('mt-1 flex flex-col gap-2', className)}>
@@ -112,10 +121,10 @@ export function TodaysStoreHours({ className }: { className?: string }) {
       </p>
       <p className="text-muted-foreground text-sm leading-relaxed">{message}</p>
       <Link
-        to="/contact#opening-hours"
+        to={holiday ? '/christmas' : '/contact#opening-hours'}
         className="text-primary inline-flex items-center gap-1 text-sm font-semibold hover:underline"
       >
-        See full opening hours
+        {holiday ? 'See holiday opening hours' : 'See full opening hours'}
       </Link>
     </div>
   );

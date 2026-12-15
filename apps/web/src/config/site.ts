@@ -102,7 +102,13 @@ export interface NavLink {
 
 /** Top-level header entry: plain link or dropdown menu. */
 export type MainNavEntry =
-  | { kind: 'link'; label: string; to: string; highlight?: boolean }
+  | {
+      kind: 'link';
+      label: string;
+      to: string;
+      /** Seasonal / promo emphasis in the main nav. */
+      highlight?: boolean | 'festive';
+    }
   | { kind: 'menu'; id: string; label: string; items: NavLink[] };
 
 /** Category shortcuts used in the footer (Buy itself is a top-level /shop link). */
@@ -127,6 +133,12 @@ export const SOCIALS_NAV: NavLink[] = [
 
 export const MAIN_NAV: MainNavEntry[] = [
   { kind: 'link', label: 'Buy', to: '/shop' },
+  {
+    kind: 'link',
+    label: 'Holiday Hours',
+    to: '/christmas',
+    highlight: 'festive',
+  },
   { kind: 'link', label: 'Sell', to: '/sell' },
   { kind: 'menu', id: 'services', label: 'Services', items: SERVICES_NAV },
   { kind: 'menu', id: 'socials', label: 'Socials', items: SOCIALS_NAV },

@@ -51,8 +51,8 @@ export function MobileNav() {
         </SheetHeader>
         <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-3">
           {MAIN_NAV.map((entry, index) => {
-            // Shop links share the first section; divider before Services / Socials / Contact.
-            const divider = index === 2 ? <div className="border-border my-2 border-t" /> : null;
+            // Shop + seasonal links first; divider before Services / Socials / Contact.
+            const divider = index === 3 ? <div className="border-border my-2 border-t" /> : null;
 
             if (entry.kind === 'link') {
               return (
@@ -68,16 +68,23 @@ export function MobileNav() {
                     className={({ isActive }) =>
                       cn(
                         'flex w-full items-center rounded-lg px-3 py-3 text-left text-base font-medium transition-colors',
-                        entry.highlight
+                        entry.highlight === 'festive'
                           ? cn(
-                              'font-semibold text-violet-300 hover:bg-violet-500/10 hover:text-fuchsia-300',
-                              '[text-shadow:0_0_10px_hsla(270,90%,70%,0.4)]',
+                              'font-semibold text-red-300 hover:bg-red-500/10 hover:text-amber-200',
+                              '[text-shadow:0_0_10px_hsla(0,80%,55%,0.35)]',
                               isActive &&
-                                'bg-violet-500/15 text-fuchsia-300 [text-shadow:0_0_14px_hsla(290,90%,70%,0.55)]',
+                                'bg-red-500/15 text-amber-200 [text-shadow:0_0_14px_hsla(40,90%,55%,0.5)]',
                             )
-                          : isActive
-                            ? 'bg-primary/15 text-primary'
-                            : 'text-foreground hover:bg-secondary',
+                          : entry.highlight
+                            ? cn(
+                                'font-semibold text-violet-300 hover:bg-violet-500/10 hover:text-fuchsia-300',
+                                '[text-shadow:0_0_10px_hsla(270,90%,70%,0.4)]',
+                                isActive &&
+                                  'bg-violet-500/15 text-fuchsia-300 [text-shadow:0_0_14px_hsla(290,90%,70%,0.55)]',
+                              )
+                            : isActive
+                              ? 'bg-primary/15 text-primary'
+                              : 'text-foreground hover:bg-secondary',
                       )
                     }
                   >

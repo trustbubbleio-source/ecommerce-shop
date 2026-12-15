@@ -6,6 +6,7 @@ import { PaymentMethods } from './payment-methods';
 const SHOP_LINKS = SHOP_NAV.filter((link) => link.to !== '/shop');
 
 const CUSTOMER_SERVICE_LINKS = [
+  { label: 'Holiday Hours', to: '/christmas' },
   { label: 'Contact', to: '/contact' },
   { label: 'Shipping & Delivery', to: '/shipping' },
   { label: 'Returns & Refunds', to: '/returns' },
