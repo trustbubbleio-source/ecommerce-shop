@@ -22,7 +22,7 @@ export const HOLIDAY_HOURS = {
     'Special opening hours from mid-December through 3 January. Online orders ship as usual on business days.',
   periodLabel: '15 December 2026 – 3 January 2027',
   footnote:
-    'Need a different time? Message us — we are flexible and can often open by appointment.',
+    'Need a different time? Message us. We are flexible and can often open by appointment.',
   entries: [
     { date: '2026-12-15', open: '13:00–19:00' },
     { date: '2026-12-16', open: '13:00–19:00' },
