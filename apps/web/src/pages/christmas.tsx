@@ -18,6 +18,7 @@ function isToday(entry: HolidayHoursEntry, today = stockholmIsoDate()): boolean 
 function HoursRow({ entry, today }: { entry: HolidayHoursEntry; today: string }) {
   const closed = entry.open == null;
   const current = isToday(entry, today);
+  const hasBadges = Boolean(entry.occasion || current);
 
   return (
     <li
@@ -27,37 +28,43 @@ function HoursRow({ entry, today }: { entry: HolidayHoursEntry; today: string })
         !current && closed && 'opacity-70',
       )}
     >
-      <div className="grid grid-cols-[9.5ch_7ch_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 sm:grid-cols-[10ch_8ch_minmax(0,1fr)_10rem]">
-        <p className="text-foreground text-sm font-semibold sm:text-base">
-          {formatHolidayWeekday(entry.date)}
-        </p>
-        <p className="text-muted-foreground text-sm tabular-nums">
-          {formatHolidayDayMonth(entry.date)}
-        </p>
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          {entry.occasion ? (
-            <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-200">
-              {entry.occasion}
-            </span>
-          ) : null}
-          {current ? (
-            <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-300">
-              Today
-            </span>
-          ) : null}
-        </div>
-        <p
-          className={cn(
-            'text-right text-sm font-semibold tabular-nums sm:text-base',
-            closed ? 'text-muted-foreground' : 'text-foreground',
-          )}
-        >
-          {closed ? 'Closed' : entry.open}
-        </p>
-        {entry.note ? (
-          <p className="text-muted-foreground col-span-full text-xs sm:col-span-3 sm:col-start-1 sm:pl-[calc(10ch+8ch+1.5rem)] sm:text-sm">
-            {entry.note}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-foreground text-sm font-semibold leading-snug sm:text-base">
+              {formatHolidayWeekday(entry.date)}
+            </p>
+            <p className="text-muted-foreground mt-0.5 text-xs tabular-nums sm:text-sm">
+              {formatHolidayDayMonth(entry.date)}
+            </p>
+          </div>
+          <p
+            className={cn(
+              'shrink-0 pt-0.5 text-right text-sm font-semibold tabular-nums sm:text-base',
+              closed ? 'text-muted-foreground' : 'text-foreground',
+            )}
+          >
+            {closed ? 'Closed' : entry.open}
           </p>
+        </div>
+
+        {hasBadges ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {entry.occasion ? (
+              <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-200">
+                {entry.occasion}
+              </span>
+            ) : null}
+            {current ? (
+              <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-300">
+                Today
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        {entry.note ? (
+          <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">{entry.note}</p>
         ) : null}
       </div>
     </li>
