@@ -126,6 +126,15 @@ export class ProductRepository implements IProductRepository {
     return product;
   }
 
+  async setPrice(productId: string, priceOre: number): Promise<Product | undefined> {
+    const product = this.products.find((p) => p.id === productId);
+    if (!product) return undefined;
+    const next = Math.floor(priceOre);
+    if (!Number.isFinite(next) || next <= 0) return product;
+    product.price = next;
+    return product;
+  }
+
   async reserveStock(lines: StockAdjustment[]): Promise<ReserveStockResult> {
     for (const line of lines) {
       const product = this.products.find((p) => p.id === line.productId);

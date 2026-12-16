@@ -25,7 +25,7 @@ export function ProductZettleFields({ value, errors, onChange }: ProductZettleFi
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">
         Create the product in PayPal Zettle first, then paste matching values here so web and till
-        share stock. Leave blank for web-only items.
+        share stock and price. Leave blank for web-only items (price stays editable here).
       </p>
       <p
         className={
@@ -34,7 +34,9 @@ export function ProductZettleFields({ value, errors, onChange }: ProductZettleFi
             : 'text-muted-foreground text-sm font-medium'
         }
       >
-        {linked ? 'Linked to Zettle — stock will sync.' : 'Not linked — stock stays web-only.'}
+        {linked
+          ? 'Linked to Zettle — stock and price sync from PayPal (price is read-only here).'
+          : 'Not linked — stock and price stay web-only.'}
       </p>
       <Field
         label="SKU"

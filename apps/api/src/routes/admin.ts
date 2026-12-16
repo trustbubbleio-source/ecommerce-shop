@@ -124,8 +124,19 @@ export function adminRoutes(deps: AppDeps) {
     requireAdmin(deps),
     validate('json', updateProductInputSchema),
     async (c) => {
+      const idOrSlug = c.req.param('id');
+      const existing = await deps.products.getByIdOrSlug(idOrSlug);
+      if (!existing) return c.json({ error: 'Product not found' }, 404);
+
       const input = c.req.valid('json');
-      const product = await deps.products.update(c.req.param('id'), input);
+      // Linked POS items: price is owned by PayPal Zettle (ProductUpdated webhook).
+      const zettleLinked = Boolean(
+        (input.zettleVariantUuid?.trim() || existing.zettleVariantUuid?.trim()),
+      );
+      const product = await deps.products.update(idOrSlug, {
+        ...input,
+        price: zettleLinked ? existing.price : input.price,
+      });
       if (!product) return c.json({ error: 'Product not found' }, 404);
       return c.json({ product });
     },

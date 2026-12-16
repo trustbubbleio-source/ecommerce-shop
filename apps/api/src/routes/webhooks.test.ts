@@ -165,4 +165,93 @@ describe('PayPal capture webhook', () => {
     expect(body.updated).toBe(1);
     expect((await deps.products.getByIdOrSlug(product.id))?.stock).toBe(4);
   });
+
+  it('applies SEK price from Zettle ProductUpdated', async () => {
+    const { app, deps } = createApp();
+    const product = (await deps.products.list())[0]!;
+    await deps.products.update(product.id, {
+      name: product.name,
+      description: product.description,
+      category: product.category,
+      set: product.set,
+      series: product.series,
+      price: product.price,
+      stock: product.stock,
+      accent: product.accent,
+      images: product.images.length ? product.images : ['products/x.jpg'],
+      rarity: product.rarity ?? 'rare',
+      condition: product.condition ?? 'near-mint',
+      language: product.language,
+      releaseDate: product.releaseDate,
+      zettleProductUuid: '11111111-1111-1111-1111-111111111111',
+      zettleVariantUuid: '33333333-3333-3333-3333-333333333333',
+    });
+
+    const res = await app.request('/api/webhooks/zettle', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        eventName: 'ProductUpdated',
+        payload: JSON.stringify({
+          newEntity: {
+            uuid: '11111111-1111-1111-1111-111111111111',
+            variants: [
+              {
+                uuid: '33333333-3333-3333-3333-333333333333',
+                price: { amount: 45_500, currencyId: 'SEK' },
+              },
+            ],
+          },
+        }),
+      }),
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.updated).toBe(1);
+    expect((await deps.products.getByIdOrSlug(product.id))?.price).toBe(45_500);
+  });
+
+  it('ignores non-SEK ProductUpdated prices', async () => {
+    const { app, deps } = createApp();
+    const product = (await deps.products.list())[0]!;
+    const originalPrice = product.price;
+    await deps.products.update(product.id, {
+      name: product.name,
+      description: product.description,
+      category: product.category,
+      set: product.set,
+      series: product.series,
+      price: originalPrice,
+      stock: product.stock,
+      accent: product.accent,
+      images: product.images.length ? product.images : ['products/x.jpg'],
+      rarity: product.rarity ?? 'rare',
+      condition: product.condition ?? 'near-mint',
+      language: product.language,
+      releaseDate: product.releaseDate,
+      zettleProductUuid: '11111111-1111-1111-1111-111111111111',
+      zettleVariantUuid: '44444444-4444-4444-4444-444444444444',
+    });
+
+    const res = await app.request('/api/webhooks/zettle', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        eventName: 'ProductUpdated',
+        payload: {
+          newEntity: {
+            variants: [
+              {
+                uuid: '44444444-4444-4444-4444-444444444444',
+                price: { amount: 99_00, currencyId: 'EUR' },
+              },
+            ],
+          },
+        },
+      }),
+    });
+    expect(res.status).toBe(200);
+    expect((await res.json()).updated).toBe(0);
+    expect((await deps.products.getByIdOrSlug(product.id))?.price).toBe(originalPrice);
+  });
 });

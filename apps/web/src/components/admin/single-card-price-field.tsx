@@ -32,6 +32,8 @@ interface SingleCardPriceFieldProps {
   price: string;
   onPriceChange: (price: string) => void;
   context: PriceFetchContext;
+  /** Linked Zettle products — price is owned by the POS library. */
+  readOnly?: boolean;
 }
 
 export function SingleCardPriceField({
@@ -39,10 +41,11 @@ export function SingleCardPriceField({
   price,
   onPriceChange,
   context,
+  readOnly = false,
 }: SingleCardPriceFieldProps) {
   const { toast } = useToast();
   const canFetch = canAutoFetchCardPrice(context);
-  const showAutoButton = context.category === 'single-card';
+  const showAutoButton = context.category === 'single-card' && !readOnly;
 
   const fetchPrice = useMutation({
     mutationFn: () =>
@@ -73,7 +76,12 @@ export function SingleCardPriceField({
 
   if (!showAutoButton) {
     return (
-      <SekPriceField inputProps={inputProps} price={price} onPriceChange={onPriceChange} />
+      <SekPriceField
+        inputProps={inputProps}
+        price={price}
+        onPriceChange={onPriceChange}
+        readOnly={readOnly}
+      />
     );
   }
 
@@ -82,6 +90,7 @@ export function SingleCardPriceField({
       inputProps={inputProps}
       price={price}
       onPriceChange={onPriceChange}
+      readOnly={readOnly}
       trailing={
         <Button
           type="button"

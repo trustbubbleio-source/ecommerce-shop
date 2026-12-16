@@ -8,12 +8,20 @@ interface SekPriceFieldProps {
   onPriceChange: (price: string) => void;
   /** Optional trailing control (e.g. Cardmarket wand). */
   trailing?: ReactNode;
+  /** When true, price is display-only (e.g. synced from PayPal Zettle). */
+  readOnly?: boolean;
 }
 
 /**
  * Admin price input in kronor (kr). Stores/edits major units; parent converts to öre on save.
  */
-export function SekPriceField({ inputProps, price, onPriceChange, trailing }: SekPriceFieldProps) {
+export function SekPriceField({
+  inputProps,
+  price,
+  onPriceChange,
+  trailing,
+  readOnly = false,
+}: SekPriceFieldProps) {
   const ore = parseSekMajorToOre(price);
   const preview = Number.isFinite(ore) && ore > 0 ? formatMoney(ore) : null;
 
@@ -25,7 +33,12 @@ export function SekPriceField({ inputProps, price, onPriceChange, trailing }: Se
       autoComplete="off"
       placeholder="399.00"
       value={price}
-      onChange={(event) => onPriceChange(event.target.value)}
+      readOnly={readOnly}
+      aria-readonly={readOnly || undefined}
+      onChange={(event) => {
+        if (readOnly) return;
+        onPriceChange(event.target.value);
+      }}
     />
   );
 

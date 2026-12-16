@@ -3,6 +3,7 @@ import type { AppDeps, AppEnv } from '../context.js';
 import { cancelOrderAndReleaseStock } from '../lib/inventory.js';
 import { notifyRefundedOrder } from '../lib/order-alert.js';
 import { captureAndSettle, settlePaidBySession } from '../lib/settle-payment.js';
+import { extractZettleVariantPrices, isShopCurrency } from '../lib/zettle-webhooks.js';
 
 /**
  * PayPal webhook + capture helper routes.
@@ -181,8 +182,9 @@ export function webhookRoutes(deps: AppDeps) {
 
   /**
    * Zettle Pusher webhooks.
-   * Subscribe InventoryBalanceChanged → https://<api>/api/webhooks/zettle
-   * Payload.balanceAfter[].balance is the absolute STORE qty for that variant.
+   * Subscribe InventoryBalanceChanged + ProductUpdated → https://<api>/api/webhooks/zettle
+   * - InventoryBalanceChanged: absolute STORE qty per variant
+   * - ProductUpdated: catalogue price (SEK öre) per variant — Zettle is source of truth
    */
   app.post('/zettle', async (c) => {
     const event = await c.req.json().catch(() => null);
@@ -227,6 +229,19 @@ export function webhookRoutes(deps: AppDeps) {
         const product = await deps.products.getByZettleVariantUuid(variantUuid);
         if (!product) continue;
         await deps.products.setStock(product.id, Math.max(0, balance));
+        updated += 1;
+      }
+      return c.json({ received: true, eventName, updated });
+    }
+
+    if (eventName === 'ProductUpdated' || eventName === 'ProductCreated') {
+      const prices = extractZettleVariantPrices(payload);
+      let updated = 0;
+      for (const row of prices) {
+        if (!isShopCurrency(row.currencyId)) continue;
+        const product = await deps.products.getByZettleVariantUuid(row.variantUuid);
+        if (!product) continue;
+        await deps.products.setPrice(product.id, row.priceOre);
         updated += 1;
       }
       return c.json({ received: true, eventName, updated });

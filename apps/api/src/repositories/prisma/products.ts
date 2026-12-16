@@ -216,6 +216,18 @@ export class PrismaProductRepository implements ProductRepository {
     return toProduct(row);
   }
 
+  async setPrice(productId: string, priceOre: number): Promise<Product | undefined> {
+    const existing = await this.getByIdOrSlug(productId);
+    if (!existing) return undefined;
+    const next = Math.floor(priceOre);
+    if (!Number.isFinite(next) || next <= 0) return existing;
+    const row = await prisma.product.update({
+      where: { id: existing.id },
+      data: { price: next },
+    });
+    return toProduct(row);
+  }
+
   async reserveStock(lines: StockAdjustment[]): Promise<ReserveStockResult> {
     if (lines.length === 0) return { ok: true };
     try {

@@ -495,4 +495,66 @@ describe('PATCH /api/admin/products/:id', () => {
     expect(data.product.stock).toBe(2);
     expect(data.product.description).toBe('Updated description.');
   });
+
+  it('keeps price when the product is linked to Zettle', async () => {
+    const { app, deps } = makeApp();
+    await seedAdmin(deps);
+    const { data: login } = await jsonRequest(app, 'POST', '/api/auth/login', {
+      email: adminCreds.email,
+      password: adminCreds.password,
+    });
+    const { data: created } = await jsonRequest(
+      app,
+      'POST',
+      '/api/admin/products',
+      {
+        name: 'Zettle Linked Pack',
+        description: 'POS priced.',
+        category: 'booster-pack',
+        set: 'Temporal Forces',
+        series: 'Scarlet & Violet',
+        price: 12_500,
+        stock: 5,
+        accent: '#a855f7',
+        images: ['products/zettle-linked.jpg'],
+        releaseDate: '2024-06-01',
+        language: 'english',
+        rarity: 'rare',
+        condition: 'near-mint',
+        sku: 'BP-ZTL-1',
+        zettleProductUuid: '11111111-1111-1111-1111-111111111111',
+        zettleVariantUuid: '22222222-2222-2222-2222-222222222222',
+      },
+      { authorization: `Bearer ${login.token}` },
+    );
+
+    const { res, data } = await jsonRequest(
+      app,
+      'PATCH',
+      `/api/admin/products/${created.product.id}`,
+      {
+        name: 'Zettle Linked Pack',
+        description: 'POS priced.',
+        category: 'booster-pack',
+        set: 'Temporal Forces',
+        series: 'Scarlet & Violet',
+        price: 99_999,
+        stock: 3,
+        accent: '#a855f7',
+        images: ['products/zettle-linked.jpg'],
+        releaseDate: '2024-06-01',
+        language: 'english',
+        rarity: 'rare',
+        condition: 'near-mint',
+        sku: 'BP-ZTL-1',
+        zettleProductUuid: '11111111-1111-1111-1111-111111111111',
+        zettleVariantUuid: '22222222-2222-2222-2222-222222222222',
+      },
+      { authorization: `Bearer ${login.token}` },
+    );
+
+    expect(res.status).toBe(200);
+    expect(data.product.price).toBe(12_500);
+    expect(data.product.stock).toBe(3);
+  });
 });

@@ -188,6 +188,8 @@ export interface ProductRepository {
   ): Promise<Product | undefined>;
   /** Set absolute stock from Zettle (webhook / sync). */
   setStock(productId: string, stock: number): Promise<Product | undefined>;
+  /** Set absolute price (SEK öre) from Zettle ProductUpdated. */
+  setPrice(productId: string, priceOre: number): Promise<Product | undefined>;
   /**
    * Atomically reserve units for checkout (decrement). Fails if any line
    * would go below zero — no partial reservation is kept.

@@ -285,7 +285,8 @@ export function AdminEditProductPage() {
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Edit product</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Update price, stock, images and other catalog details.
+          Update stock, images and other catalog details. Price for Zettle-linked products comes from
+          PayPal.
         </p>
         <p className="text-muted-foreground mt-1 font-mono text-xs">{productQuery.data.product.id}</p>
       </div>
@@ -546,11 +547,13 @@ export function AdminEditProductPage() {
               <Field
                 label="Price (kr)"
                 error={errors.price}
-                required
+                required={!Boolean(values.zettleVariantUuid.trim())}
                 hint={
-                  values.category === 'single-card'
-                    ? 'Kronor as customers pay. Wand loads Cardmarket trend in SEK.'
-                    : 'Kronor as customers pay, e.g. 399 or 1499.00 — not öre.'
+                  values.zettleVariantUuid.trim()
+                    ? 'Read-only — synced from PayPal Zettle when the POS price changes.'
+                    : values.category === 'single-card'
+                      ? 'Kronor as customers pay. Wand loads Cardmarket trend in SEK.'
+                      : 'Kronor as customers pay, e.g. 399 or 1499.00 — not öre.'
                 }
               >
                 {(props) => (
@@ -559,6 +562,7 @@ export function AdminEditProductPage() {
                     price={values.price}
                     onPriceChange={(price) => setValues((v) => ({ ...v, price }))}
                     context={values}
+                    readOnly={Boolean(values.zettleVariantUuid.trim())}
                   />
                 )}
               </Field>
