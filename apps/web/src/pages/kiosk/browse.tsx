@@ -249,7 +249,7 @@ export function KioskBrowsePage() {
       <KioskScrollRootContext.Provider value={scrollRoot}>
         <div
           ref={setScrollRoot}
-          className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-8 pb-10 pt-2 [scrollbar-gutter:stable]"
+          className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-8 pb-10 pt-8 [scrollbar-gutter:stable]"
         >
           {isHome ? (
             <KioskHomeRows

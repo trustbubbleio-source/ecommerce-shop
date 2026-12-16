@@ -331,7 +331,7 @@ export function KioskHomeRows({
   }
 
   return (
-    <div className="flex flex-col gap-8" data-testid="kiosk-home-rows">
+    <div className="flex flex-col gap-14" data-testid="kiosk-home-rows">
       <KioskCarousel title="New Product" products={newProducts} isLoading={newLoading} />
       <KioskCarousel title="Singles" products={singlesProducts} isLoading={singlesLoading} />
       <KioskCarousel title="Exclusive" products={exclusiveProducts} isLoading={exclusiveLoading} />
