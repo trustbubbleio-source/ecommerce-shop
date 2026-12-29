@@ -14,7 +14,15 @@ describe('HomePage', () => {
     expect(
       screen.getByText(/We had a break-in at our Båstad store/i),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Someone broke into our Pokémon store/i)).toBeInTheDocument();
+    expect(screen.getByText(/Friday night, 25 December/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/onemorerip.cards',
+    );
+    expect(screen.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+      'href',
+      'https://www.facebook.com/onemorerip.cards',
+    );
     expect(screen.getByRole('heading', { name: /Closed until further notice/i })).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Delta Reign, in store only/i }),

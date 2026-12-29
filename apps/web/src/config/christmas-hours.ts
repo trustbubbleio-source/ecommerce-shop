@@ -19,17 +19,12 @@ export const HOLIDAY_HOURS = {
   title: 'Christmas & New Year hours',
   eyebrow: 'In store · Båstad',
   description:
-    'The Båstad store is closed until further notice after a break-in. Remaining holiday days are closed. We are aiming to reopen Monday 4 January 2027. Online orders ship as usual on business days.',
+    'The Båstad store is closed until further notice after a break-in on Friday night, 25 December. Remaining days are closed. We are aiming to reopen Monday 4 January 2027. Online orders ship as usual on business days.',
   periodLabel: '29 December 2026 – 4 January 2027',
   footnote:
-    'Please wait for an update before visiting. We will post the confirmed reopening day here, on Google Maps, and on social media.',
+    'Please wait for an update before visiting. For more live updates, please check our Instagram and Facebook.',
   entries: [
-    {
-      date: '2026-12-29',
-      occasion: 'Break-in',
-      open: null,
-      note: 'Store closed after the break-in.',
-    },
+    { date: '2026-12-29', open: null, note: 'Closed until further notice.' },
     { date: '2026-12-30', open: null, note: 'Closed until further notice.' },
     {
       date: '2026-12-31',
