@@ -19,10 +19,10 @@ export const HOLIDAY_HOURS = {
   title: 'Christmas & New Year hours',
   eyebrow: 'In store · Båstad',
   description:
-    'Special opening hours from mid-December through 3 January. Online orders ship as usual on business days.',
-  periodLabel: '15 December 2026 – 3 January 2027',
+    'The Båstad store is closed until further notice after a break-in. Remaining holiday days are closed. We are aiming to reopen Monday 4 January 2027. Online orders ship as usual on business days.',
+  periodLabel: '15 December 2026 – 4 January 2027',
   footnote:
-    'Need a different time? Message us. We are flexible and can often open by appointment.',
+    'Please wait for an update before visiting. We will post the confirmed reopening day here, on Google Maps, and on social media.',
   entries: [
     { date: '2026-12-15', open: '13:00–19:00' },
     { date: '2026-12-16', open: '13:00–19:00' },
@@ -38,12 +38,28 @@ export const HOLIDAY_HOURS = {
     { date: '2026-12-26', occasion: 'Boxing Day', open: null },
     { date: '2026-12-27', open: null },
     { date: '2026-12-28', open: '13:00–17:00' },
-    { date: '2026-12-29', open: '13:00–19:00' },
-    { date: '2026-12-30', open: '13:00–19:00' },
-    { date: '2026-12-31', occasion: "New Year's Eve", open: '11:00–15:00' },
+    {
+      date: '2026-12-29',
+      occasion: 'Break-in',
+      open: null,
+      note: 'Store closed after the break-in.',
+    },
+    { date: '2026-12-30', open: null, note: 'Closed until further notice.' },
+    {
+      date: '2026-12-31',
+      occasion: "New Year's Eve",
+      open: null,
+      note: 'Closed until further notice.',
+    },
     { date: '2027-01-01', occasion: "New Year's Day", open: null },
-    { date: '2027-01-02', open: '11:00–15:00' },
+    { date: '2027-01-02', open: null, note: 'Closed until further notice.' },
     { date: '2027-01-03', open: null },
+    {
+      date: '2027-01-04',
+      occasion: 'Aiming to reopen',
+      open: null,
+      note: 'Target reopening day. Still closed until we confirm.',
+    },
   ] satisfies HolidayHoursEntry[],
 } as const;
 

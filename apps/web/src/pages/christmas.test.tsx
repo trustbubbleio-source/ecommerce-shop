@@ -13,6 +13,10 @@ describe('Christmas / Holiday Hours page', () => {
     expect(screen.getByText(HOLIDAY_HOURS.periodLabel)).toBeInTheDocument();
     expect(screen.getByText('Christmas Eve')).toBeInTheDocument();
     expect(screen.getByText("New Year's Day")).toBeInTheDocument();
+    expect(screen.getByText(/We had a break-in at our Båstad store/i)).toBeInTheDocument();
+    expect(screen.getByText(/Someone broke into our Pokémon store/i)).toBeInTheDocument();
+    expect(screen.getByText('Aiming to reopen')).toBeInTheDocument();
+    expect(screen.getByText('Break-in')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /contact the store/i })).toHaveAttribute(
       'href',
       '/contact',

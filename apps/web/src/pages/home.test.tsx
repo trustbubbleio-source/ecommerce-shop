@@ -11,21 +11,29 @@ describe('HomePage', () => {
     renderApp('/');
 
     expect(screen.getByRole('heading', { name: /Just one more/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /We.re open in Båstad/i })).toBeInTheDocument();
+    expect(
+      screen.getByText(/We had a break-in at our Båstad store/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Someone broke into our Pokémon store/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Closed until further notice/i })).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Delta Reign, in store only/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Finally in store')).toBeInTheDocument();
-    expect(screen.getByText(/They are here\. Limited stock/i)).toBeInTheDocument();
+    expect(screen.getByText('Pickup paused')).toBeInTheDocument();
+    expect(screen.getByText(/Pickup is paused while the shop is closed/i)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Delta Reign ETB/i })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Delta Reign Blister Pack/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Get directions/i })).toHaveAttribute(
       'href',
       expect.stringContaining('maps'),
     );
-    expect(screen.getByRole('link', { name: /See full opening hours/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /See holiday opening hours/i })).toHaveAttribute(
       'href',
-      '/contact#opening-hours',
+      '/christmas',
+    );
+    expect(screen.getByRole('link', { name: /See updated holiday hours/i })).toHaveAttribute(
+      'href',
+      '/christmas',
     );
     expect(
       screen.getByRole('img', { name: /One More Rip storefront in Båstad/i }),

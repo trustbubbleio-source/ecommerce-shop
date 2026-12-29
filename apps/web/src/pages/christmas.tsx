@@ -2,6 +2,7 @@ import { Button, cn } from '@akknerds/ui';
 import { CalendarDays, Clock, MapPin, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DocumentMeta } from '../components/common/document-meta';
+import { StoreClosureNotice } from '../components/common/store-closure-notice';
 import {
   HOLIDAY_HOURS,
   formatHolidayDayMonth,
@@ -10,6 +11,7 @@ import {
   type HolidayHoursEntry,
 } from '../config/christmas-hours';
 import { SITE } from '../config/site';
+import { STORE_CLOSURE, isStoreClosedUntilFurtherNotice } from '../config/store-closure';
 
 function isToday(entry: HolidayHoursEntry, today = stockholmIsoDate()): boolean {
   return entry.date === today;
@@ -156,6 +158,7 @@ export function ChristmasPage() {
 
       <div className="container mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] lg:items-start">
         <div className="flex flex-col gap-8">
+          {isStoreClosedUntilFurtherNotice() ? <StoreClosureNotice /> : null}
           {weeks.map((week, index) => (
             <section key={week.key} aria-labelledby={`holiday-week-${week.key}`}>
               <div className="mb-3 flex items-end justify-between gap-3">
@@ -205,7 +208,9 @@ export function ChristmasPage() {
           </Button>
 
           <p className="text-muted-foreground text-xs leading-relaxed">
-            Regular weekly hours resume after 3 January. See{' '}
+            {isStoreClosedUntilFurtherNotice()
+              ? `The store stays closed until further notice. We are aiming to reopen ${STORE_CLOSURE.targetReopenLabel}. See `
+              : 'Regular weekly hours resume after 3 January. See '}
             <Link to="/contact#opening-hours" className="text-foreground font-medium hover:underline">
               Contact
             </Link>{' '}

@@ -7,6 +7,7 @@ import { PageHeader } from '../components/common/page-header';
 import { StoreHours } from '../components/common/store-hours';
 import { StoreMap } from '../components/common/store-map';
 import { SITE } from '../config/site';
+import { isStoreClosedUntilFurtherNotice } from '../config/store-closure';
 import { useContact } from '../hooks/use-contact';
 import { ApiError } from '@akknerds/api-client';
 
@@ -187,7 +188,9 @@ export function ContactPage() {
               Opening hours
             </h2>
             <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-              Visit us in Båstad, or message us if you need a special time.
+              {isStoreClosedUntilFurtherNotice()
+                ? 'The Båstad store is closed until further notice after a break-in. Message us if you need help with an online order.'
+                : 'Visit us in Båstad, or message us if you need a special time.'}
             </p>
           </div>
         </div>

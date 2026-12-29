@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom';
 import { DocumentMeta } from '../components/common/document-meta';
 import { NewsletterSubscribe } from '../components/common/newsletter-subscribe';
 import { SectionHeader } from '../components/common/section';
+import { StoreClosureNotice } from '../components/common/store-closure-notice';
 import { TodaysStoreHours } from '../components/common/store-hours';
 // import { HeroClassic } from '../components/home/hero-classic'; // previous header — swap with HeroVideo to restore
 import { HeroVideo } from '../components/home/hero-video';
@@ -19,6 +20,7 @@ import { StoreExclusiveArrivals } from '../components/home/store-exclusive-arriv
 import { ProductGrid } from '../components/product/product-grid';
 import { isPrelaunchActive } from '../config/launch';
 import { CATEGORY_TILES, SITE } from '../config/site';
+import { isStoreClosedUntilFurtherNotice } from '../config/store-closure';
 import { useFormatMoney } from '../hooks/use-format-money';
 import { usePrefetchShopHref, useProducts } from '../hooks/use-products';
 
@@ -72,6 +74,7 @@ function StoreOpenAnnouncement() {
   const cdn = import.meta.env.VITE_ASSET_CDN_URL;
   const storeImage = resolveAssetUrl(SITE.store.image, cdn);
   const storeImageFallback = resolveAssetUrl(SITE.store.imageFallback, cdn);
+  const closed = isStoreClosedUntilFurtherNotice();
 
   return (
     <section className="container py-12">
@@ -88,14 +91,15 @@ function StoreOpenAnnouncement() {
         <div className="relative grid lg:grid-cols-2">
           <div className="flex flex-col justify-center gap-4 px-6 py-10 sm:px-10 sm:py-14">
             <span className="border-border bg-secondary text-foreground inline-flex w-fit rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em]">
-              Open to the public
+              {closed ? 'Temporarily closed' : 'Open to the public'}
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              We&apos;re open in Båstad
+              {closed ? 'Closed until further notice' : "We're open in Båstad"}
             </h2>
             <p className="text-muted-foreground max-w-md text-base leading-relaxed sm:text-lg">
-              The shop is live, online and in store. Walk in, rip packs, browse sealed product, or
-              grab singles in person.
+              {closed
+                ? 'The physical store in Båstad is closed after the break-in. Online orders continue while we recover.'
+                : 'The shop is live, online and in store. Walk in, rip packs, browse sealed product, or grab singles in person.'}
             </p>
             <p className="text-muted-foreground inline-flex items-start gap-2 text-sm">
               <MapPin className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden />
@@ -124,7 +128,7 @@ function StoreOpenAnnouncement() {
               />
               <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-                  Visit us
+                  {closed ? 'Temporarily closed' : 'Visit us'}
                 </p>
                 <p className="text-lg font-bold text-white drop-shadow-sm">
                   {SITE.store.city}, Sweden
@@ -247,6 +251,11 @@ export function HomePage() {
       {/* Swap to <HeroClassic /> to restore the previous aurora/series header */}
       <HeroVideo />
       <ValueProps />
+      {isStoreClosedUntilFurtherNotice() ? (
+        <section className="container pt-10" aria-label="Store closure update">
+          <StoreClosureNotice compact />
+        </section>
+      ) : null}
       <StoreOpenAnnouncement />
       <StoreExclusiveArrivals />
       <Categories />

@@ -4,14 +4,22 @@ import { MapPin, Sparkles, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DELTA_REIGN_STORE_ARRIVAL } from '../../config/store-arrivals';
 import { SITE } from '../../config/site';
+import { isStoreClosedUntilFurtherNotice } from '../../config/store-closure';
 
 const ARRIVAL_COPY = {
   badge: 'Finally in store',
   when: 'They are here. Limited stock. Exclusive to the physical shop.',
 } as const;
 
+const CLOSED_ARRIVAL_COPY = {
+  badge: 'Pickup paused',
+  when: 'These stay in-store exclusives. Pickup is paused while the shop is closed.',
+} as const;
+
 export function StoreExclusiveArrivals() {
   const cdn = import.meta.env.VITE_ASSET_CDN_URL;
+  const closed = isStoreClosedUntilFurtherNotice();
+  const arrivalCopy = closed ? CLOSED_ARRIVAL_COPY : ARRIVAL_COPY;
 
   return (
     <section className="container py-12" aria-labelledby="store-exclusive-arrivals-heading">
@@ -81,14 +89,16 @@ export function StoreExclusiveArrivals() {
             </h2>
 
             <p className="text-muted-foreground max-w-md text-base leading-relaxed sm:text-lg">
-              {DELTA_REIGN_STORE_ARRIVAL.body}
+              {closed
+                ? 'Delta Reign Elite Trainer Boxes and blister packs stay exclusive to the Båstad shop. In-store pickup is paused while we are closed after the break-in.'
+                : DELTA_REIGN_STORE_ARRIVAL.body}
             </p>
 
             <p className="text-foreground inline-flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="text-primary size-4 shrink-0" aria-hidden />
-              <span>{ARRIVAL_COPY.badge}</span>
+              <span>{arrivalCopy.badge}</span>
             </p>
-            <p className="text-muted-foreground -mt-2 text-sm">{ARRIVAL_COPY.when}</p>
+            <p className="text-muted-foreground -mt-2 text-sm">{arrivalCopy.when}</p>
 
             <p className="text-muted-foreground inline-flex items-start gap-2 text-sm">
               <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -102,7 +112,7 @@ export function StoreExclusiveArrivals() {
                 </a>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/contact#opening-hours">Opening hours</Link>
+                <Link to={closed ? '/christmas' : '/contact#opening-hours'}>Opening hours</Link>
               </Button>
             </div>
           </div>

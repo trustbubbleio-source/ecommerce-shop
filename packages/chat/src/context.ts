@@ -49,7 +49,7 @@ export function createChatContext(input: {
     storeLine: input.storeLine ?? 'Båstad, Sweden',
     storeHoursSummary:
       input.storeHoursSummary ??
-      'Tue–Thu 13:00–19:00, Fri 13:00–20:00, Sat 11:00–15:00; closed Mon & Sun. Special times by appointment.',
+      'The Båstad store is closed until further notice after a break-in. We are aiming to reopen Monday 4 January 2027. Online orders continue.',
     supportHours: input.supportHours ?? 'Monday–Friday, typically within one business day',
   };
 }

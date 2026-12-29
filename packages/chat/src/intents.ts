@@ -472,7 +472,7 @@ export const CHAT_INTENTS: ChatIntent[] = [
     ],
     weight: 1.4,
     reply: (ctx) =>
-      `We're open to the public at ${ctx.storeLine}. Hours: ${ctx.storeHoursSummary} Full details and map: Contact.`,
+      `${ctx.storeLine}. ${ctx.storeHoursSummary} Full details and map: Contact.`,
     suggestions: ['Buy', 'Partners', 'Contact'],
     links: [
       { label: 'Contact / map', href: '/contact' },

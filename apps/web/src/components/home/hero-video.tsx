@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { Pokeball } from '../common/pokeball';
 import { PRELAUNCH } from '../../config/launch';
 import { SITE } from '../../config/site';
+import { isStoreClosedUntilFurtherNotice } from '../../config/store-closure';
 
 /** Slightly under 1 so the store loop feels calmer without looking “slow-mo”. */
 const HERO_PLAYBACK_RATE = 0.9;
@@ -52,7 +53,8 @@ export function HeroVideo() {
 
       <div className="container relative flex min-h-[min(78vh,42rem)] flex-col items-start justify-center gap-6 py-16 lg:min-h-[min(72vh,38rem)] lg:py-24">
         <span className="border-white/20 bg-black/35 text-white inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-sm">
-          <Pokeball className="size-4" /> {PRELAUNCH.homeEyebrow2}
+          <Pokeball className="size-4" />{' '}
+          {isStoreClosedUntilFurtherNotice() ? 'Store closed' : PRELAUNCH.homeEyebrow2}
         </span>
         <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
           Just one more <span className="text-gradient">rip.</span>
