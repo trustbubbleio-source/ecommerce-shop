@@ -104,8 +104,9 @@ function groupByWeek(entries: readonly HolidayHoursEntry[]) {
 
 export function ChristmasPage() {
   const today = stockholmIsoDate();
-  const weeks = groupByWeek(HOLIDAY_HOURS.entries);
-  const todayEntry = HOLIDAY_HOURS.entries.find((entry) => entry.date === today);
+  const upcomingEntries = HOLIDAY_HOURS.entries.filter((entry) => entry.date >= today);
+  const weeks = groupByWeek(upcomingEntries);
+  const todayEntry = upcomingEntries.find((entry) => entry.date === today);
 
   return (
     <div className="pb-16">

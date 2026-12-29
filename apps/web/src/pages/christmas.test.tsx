@@ -11,7 +11,8 @@ describe('Christmas / Holiday Hours page', () => {
       await screen.findByRole('heading', { level: 1, name: HOLIDAY_HOURS.title }),
     ).toBeInTheDocument();
     expect(screen.getByText(HOLIDAY_HOURS.periodLabel)).toBeInTheDocument();
-    expect(screen.getByText('Christmas Eve')).toBeInTheDocument();
+    expect(screen.queryByText('Christmas Eve')).not.toBeInTheDocument();
+    expect(screen.queryByText('15 Dec')).not.toBeInTheDocument();
     expect(screen.getByText("New Year's Day")).toBeInTheDocument();
     expect(screen.getByText(/We had a break-in at our Båstad store/i)).toBeInTheDocument();
     expect(screen.getByText(/Someone broke into our Pokémon store/i)).toBeInTheDocument();

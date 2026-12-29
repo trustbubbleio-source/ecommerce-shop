@@ -20,24 +20,10 @@ export const HOLIDAY_HOURS = {
   eyebrow: 'In store · Båstad',
   description:
     'The Båstad store is closed until further notice after a break-in. Remaining holiday days are closed. We are aiming to reopen Monday 4 January 2027. Online orders ship as usual on business days.',
-  periodLabel: '15 December 2026 – 4 January 2027',
+  periodLabel: '29 December 2026 – 4 January 2027',
   footnote:
     'Please wait for an update before visiting. We will post the confirmed reopening day here, on Google Maps, and on social media.',
   entries: [
-    { date: '2026-12-15', open: '13:00–19:00' },
-    { date: '2026-12-16', open: '13:00–19:00' },
-    { date: '2026-12-17', open: '13:00–19:00' },
-    { date: '2026-12-18', occasion: 'Jul Event', open: '15:00–20:00' },
-    { date: '2026-12-19', open: null },
-    { date: '2026-12-20', open: null },
-    { date: '2026-12-21', open: null },
-    { date: '2026-12-22', open: '13:00–19:00' },
-    { date: '2026-12-23', open: '13:00–19:00' },
-    { date: '2026-12-24', occasion: 'Christmas Eve', open: null },
-    { date: '2026-12-25', occasion: 'Christmas Day', open: null },
-    { date: '2026-12-26', occasion: 'Boxing Day', open: null },
-    { date: '2026-12-27', open: null },
-    { date: '2026-12-28', open: '13:00–17:00' },
     {
       date: '2026-12-29',
       occasion: 'Break-in',
